@@ -36,7 +36,7 @@ possible locations to darkness, making it a race again time as well.
 Battling through each encounter through the forest, the player will be able to
 choose their next location to fight or gain an upgrade through an overworld map.
 Beating the game will need the player to master the fights will planning their
-journey and knowing what encounters come next
+journey, knowing what encounters come next and optimizing their upgrades
 
 ### Platform
 
@@ -53,7 +53,8 @@ Singleplayer, Roguelite, Action
 ### Target Audience
 
 The game is targeted to players interested in roguelite as well as action games
-ready to rerun the game through challenging encounters
+ready to rerun the game through challenging encounters, discovering and optimizing
+synergies
 
 ## Concept
 
@@ -62,7 +63,9 @@ ready to rerun the game through challenging encounters
 The player controls a druid, Aileen, through battle encounters. A number of enemies
 spawn and need to be defeated before moving to the next encounter. Between each
 encounter, the player can choose their next move on a hex-grid map, trading time and corruption
-for more loot or upgrades
+for more loot or upgrades. The player will also be able to collect various upgrades
+synergizing between themselve to help them beat the encounters, becoming more challenging
+the more the game progresses.
 
 ### Primary Mechanics
 
@@ -74,15 +77,37 @@ and deal less damage but are fast
 
 #### Dash
 
+The player can dash a short distance and be invulnerable during that time, allowing
+to dodge attacks or get some distance between enemies and the player
+
 #### Transformation
 
+The player can transform into an animal for a short period of time changing their
+appearance and how they interact in combat. The attacks change to fit the animal.
+Some animals planned are : bear, wolf and lynx
+
 #### Invocation
+
+The player can invoke companion beasts to help them during combat. The beasts
+can deal damage, heal or give various buffs.
 
 ### Secondary Mechanics
 
 #### Runes
 
+Runes are interchangeable upgrades that help the player progress through the game.
+They transorm their abilities, adding effects or changing the interactions they
+have through the game. A small amount of runes will be able to be stored in an
+inventory, allowing the player to keep powerful runes and change builds depending
+on the situation.
+
 #### Equipment
+
+The player will be able to buy, loot and equip some equipment like a stave to
+upgrade their powers and transform their abilities. Equipement will be equipable in slots
+corresponding to different parts of their characters. The player will also be able
+to store some equipment in an inventory, allowing them to swap or change their
+build later on depending on what they need.
 
 ## Art
 
@@ -99,6 +124,17 @@ and deal less damage but are fast
 ## Game Experience
 
 ### Ui
+
+During combat, the UI will be minimal and clear UI leaving space for the player to focus on combat.
+It will be composed of at least:
+- health bar
+- mana bar
+- runes indicator
+
+During a transform or an invocation, some elements of the UI will change to indicate the
+temporary but transformative effects
+
+All of the UI elements will be nature and mysticaly themed in accordance to the player's build.
 
 ### Controls
 
