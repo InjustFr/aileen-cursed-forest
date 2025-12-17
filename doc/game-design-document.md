@@ -113,13 +113,35 @@ build later on depending on what they need.
 
 ### Theme inspiration
 
+While the main colors should be nature themed using deep greens and browns,
+some elements should be in contrasting colors. The forest corruption will be represented
+by purple and black. Some other elements should have their own contrasting color,
+like orange and red for fire.
+
 ### Design
+
+While the background and surrounding elements can be lush and dense, the battle
+arena should be clear of unnecessary decor and clutter, focusing on the main
+gameplay elements like the ennemies and the character. Each gameplay element
+should have one or two unique colors assigned to them allowing the player
+to recognize what they are instantly.
 
 ## Audio
 
 ### Music
 
+To add to the ambiance of the game, some instrumental music will be added. Combats should
+be rhythmed by intense music composed of various drums, bass and some completing instruments.
+Out of combat and in menus, the music will fade to a more softwer ambiance,
+with flutes, reverb and delays, underline the forest theme of the game
+
 ### Sound Effects
+
+To add to the crunch and satisfaction of the game, some sound effects will be added.
+They will add more flare and polish as well as helping the player recognizing
+certain elements of the game, like abilites and attacks. They will be a mix
+of folley and electronic sound, depending on the element needing sound effects 
+while being close to something realistic.
 
 ## Game Experience
 
@@ -158,4 +180,4 @@ All of the UI elements will be nature and mysticaly themed in accordance to the 
 
 ## Developpment plan
 
-*Insert Link*
+Kan.bn [board](https://kan.bn/9xpwt8ul078e/aileen-dev)
