@@ -1,0 +1,6 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+assets/Pixel_Crawler
+.DS_Store
