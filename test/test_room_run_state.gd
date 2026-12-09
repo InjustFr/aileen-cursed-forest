@@ -16,6 +16,16 @@ class CountingEffect extends RuneEffect:
 		player.attack_modifiers.erase(_modifier)
 
 
+class MaxHealthEffect extends RuneEffect:
+	const BONUS: int = 5
+
+	func on_equip(player: Player) -> void:
+		player.health.max_value += BONUS
+
+	func on_unequip(player: Player) -> void:
+		player.health.max_value -= BONUS
+
+
 func before_each() -> void:
 	CountingEffect.equips = 0
 	CountingEffect.unequips = 0
@@ -90,6 +100,49 @@ func test_health_above_max_is_clamped_and_refused_item_skipped() -> void:
 	assert_eq(CountingEffect.equips, 0)
 
 
+func test_health_above_base_max_survives_equip_bonus() -> void:
+	var state: RunState = RunState.new(1)
+	state.runes.append(_max_health_rune())
+	var base_max: int = _room(RunState.new(1)).player.health.max_value
+	state.health = base_max + 3
+	var room: Room = _room(state)
+	assert_eq(room.player.health.current, base_max + 3)
+	assert_eq(room.player.health.max_value, base_max + MaxHealthEffect.BONUS)
+
+
+func test_health_above_base_max_survives_room_change() -> void:
+	var state: RunState = RunState.new(1)
+	state.runes.append(_max_health_rune())
+	var room: Room = _room(state)
+	var base_max: int = room.player.health.max_value - MaxHealthEffect.BONUS
+	room.player.health.current = base_max + 3
+	remove_child(room)
+	room.free()
+	assert_eq(state.health, base_max + 3)
+
+	var next: Room = _room(state)
+	assert_eq(next.player.health.current, base_max + 3)
+	assert_eq(next.hud.health_bar.value, float(base_max + 3))
+	assert_eq(next.hud.health_bar.max_value, float(base_max + MaxHealthEffect.BONUS))
+
+
+func test_dead_run_does_not_kill_player_on_spawn() -> void:
+	var state: RunState = RunState.new(1)
+	state.health = 0
+	var room: Room = _build_room(state)
+	watch_signals(room.player.health)
+	add_child_autofree(room)
+	assert_eq(room.player.health.current, room.player.health.max_value)
+	assert_false(room.player.is_dead)
+	assert_signal_not_emitted(room.player.health, "depleted")
+
+
+func test_zero_mana_carries_over_without_refill() -> void:
+	var state: RunState = RunState.new(1)
+	state.mana = 0
+	assert_eq(_room(state).player.mana.current, 0)
+
+
 func test_room_without_run_state_leaves_nothing_behind() -> void:
 	var room: Room = _room(null)
 	assert_eq(room.player.health.current, room.player.health.max_value)
@@ -98,13 +151,17 @@ func test_room_without_run_state_leaves_nothing_behind() -> void:
 
 
 func _room(state: RunState) -> Room:
+	return add_child_autofree(_build_room(state))
+
+
+func _build_room(state: RunState) -> Room:
 	var room: Room = Room.new()
 	room.player = (load("res://src/entities/player/player.tscn") as PackedScene).instantiate() as Player
 	room.hud = (load("res://src/ui/hud/hud.tscn") as PackedScene).instantiate() as Hud
 	room.add_child(room.player)
 	room.add_child(room.hud)
 	room.run_state = state
-	return add_child_autofree(room)
+	return room
 
 
 func _rune() -> Rune:
@@ -118,3 +175,9 @@ func _item(slot: StringName) -> Equipment:
 	item.slot = slot
 	item.effect = CountingEffect.new()
 	return item
+
+
+func _max_health_rune() -> Rune:
+	var rune: Rune = Rune.new()
+	rune.effect = MaxHealthEffect.new()
+	return rune

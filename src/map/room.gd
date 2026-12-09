@@ -8,14 +8,14 @@ var run_state: RunState
 
 func _ready() -> void:
 	if run_state:
-		if run_state.health >= 0:
-			player.health.current = run_state.health
-		if run_state.mana >= 0:
-			player.mana.current = run_state.mana
 		for rune: Rune in run_state.runes:
 			_equip(rune)
 		for item: Equipment in run_state.equipment.values():
 			_equip(item)
+		if run_state.health > 0:
+			player.health.current = run_state.health
+		if run_state.mana >= 0:
+			player.mana.current = run_state.mana
 	hud.health_bar.resource = player.health
 	hud.mana_bar.resource = player.mana
 	hud.rune_indicator.player = player
