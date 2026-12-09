@@ -186,6 +186,7 @@ func test_death_during_windup_cancels_the_swing() -> void:
 	await _press()
 	player.health.depleted.emit()
 	assert_false(heavy.busy)
+	await wait_physics_frames(1)
 	await wait_seconds(WINDUP + 0.1)
 	assert_true(heavy.shape.disabled)
 	assert_false(heavy.busy)
@@ -197,6 +198,7 @@ func test_death_cancels_light_swing() -> void:
 	assert_true(player.light_attack.busy)
 	player.health.depleted.emit()
 	assert_false(player.light_attack.busy)
+	await wait_physics_frames(1)
 	assert_true(player.light_attack.shape.disabled)
 
 
@@ -205,6 +207,22 @@ func test_no_swing_after_death() -> void:
 	await _press()
 	assert_true(heavy.shape.disabled)
 	assert_false(heavy.busy)
+
+
+func test_lethal_projectile_during_active_leaves_no_live_hitbox() -> void:
+	heavy.windup_time = 0.0
+	player.health.current = 1
+	assert_true(heavy.trigger(Vector2.RIGHT))
+	var projectile: Projectile = (load("res://src/entities/projectiles/projectile.tscn") as PackedScene).instantiate() as Projectile
+	projectile.speed = 0.0
+	projectile.launch(add_child_autofree(Node2D.new()), Vector2.ZERO, Vector2.RIGHT, null)
+	await wait_physics_frames(3)
+	assert_true(player.is_dead)
+	assert_false(heavy.busy)
+	var health: ResourceComponent = _target(Vector2(heavy.offset, 0))
+	await wait_physics_frames(3)
+	assert_eq(health.current, 100)
+	assert_engine_error_count(0)
 
 
 func test_zero_windup_and_active_time_do_not_keep_the_hitbox_on() -> void:

@@ -40,7 +40,8 @@ func trigger(direction: Vector2) -> bool:
 
 func cancel() -> void:
 	_timer.stop()
-	_set_active(false)
+	shape.set_deferred(&"disabled", true)
+	hitbox.visible = false
 	_phase = Phase.IDLE
 
 
