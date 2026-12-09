@@ -118,6 +118,8 @@ func test_off_after_active_time_and_no_late_hit() -> void:
 
 
 func test_press_during_swing_and_recovery_is_dropped() -> void:
+	melee.active_time = 0.2
+	melee.recovery_time = 0.5
 	var health: ResourceComponent = _target(Vector2(0, 14))
 	player.facing = Vector2.DOWN
 	await _press()
@@ -125,7 +127,7 @@ func test_press_during_swing_and_recovery_is_dropped() -> void:
 	await _press()
 	assert_eq(health.current, 99)
 	await _release()
-	await wait_seconds(ACTIVE)
+	await wait_seconds(0.2)
 	await _press()
 	assert_eq(health.current, 99)
 	assert_true(melee.shape.disabled)

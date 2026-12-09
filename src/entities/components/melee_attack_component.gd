@@ -38,6 +38,9 @@ func _set_active(active: bool) -> void:
 func _on_timeout() -> void:
 	if hitbox.visible:
 		_set_active(false)
-		_timer.start(recovery_time)
+		if recovery_time > 0.0:
+			_timer.start(recovery_time)
+		else:
+			busy = false
 	else:
 		busy = false
