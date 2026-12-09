@@ -62,3 +62,12 @@ func test_walk_missing_from_frames_is_skipped() -> void:
 	entity.velocity = Vector2.RIGHT
 	entity.update_animation()
 	assert_ne(sprite.animation, &"walk")
+
+
+func test_entity_uses_floating_motion_mode() -> void:
+	assert_eq(entity.motion_mode, CharacterBody2D.MOTION_MODE_FLOATING)
+
+
+func test_enemy_uses_floating_motion_mode() -> void:
+	var enemy: Enemy = add_child_autofree(Enemy.new())
+	assert_eq(enemy.motion_mode, CharacterBody2D.MOTION_MODE_FLOATING)

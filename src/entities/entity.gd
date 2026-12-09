@@ -11,6 +11,11 @@ var facing: Vector2 = Vector2.DOWN
 @export var sprite: AnimatedSprite2D
 
 
+## Top-down: floating mode has no floor, ceiling, floor snap or platform velocity.
+func _init() -> void:
+	motion_mode = MOTION_MODE_FLOATING
+
+
 ## Call once per physics frame, after move_and_slide().
 func update_animation() -> void:
 	if sprite == null:
