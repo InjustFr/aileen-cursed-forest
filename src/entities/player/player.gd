@@ -5,6 +5,7 @@ extends Entity
 @export var health: ResourceComponent
 @export var mana: ResourceComponent
 @export var hurtbox: HurtboxComponent
+@export var light_attack: MeleeAttackComponent
 @export var knockback_duration: float = 0.15
 @export var hit_flash_color: Color = Color(1, 0.25, 0.25)
 @export var hit_flash_duration: float = 0.1
@@ -32,6 +33,9 @@ func _ready() -> void:
 		health.depleted.connect(_on_depleted)
 	if hurtbox:
 		hurtbox.hurt.connect(_on_hurt)
+	if light_attack:
+		light_attack.hitbox.modifiers = attack_modifiers
+		light_attack.hitbox.source = self
 
 
 func _input(event: InputEvent) -> void:
@@ -58,6 +62,8 @@ func _physics_process(delta: float) -> void:
 			facing = direction.normalized()
 	move_and_slide()
 	update_aim(get_global_mouse_position())
+	if light_attack and Input.is_action_just_pressed(&"light_attack"):
+		light_attack.trigger(aim)
 	update_animation()
 
 
