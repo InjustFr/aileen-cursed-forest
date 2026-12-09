@@ -70,8 +70,12 @@ func _ready() -> void:
 	if heavy_attack:
 		heavy_attack.hitbox.modifiers = attack_modifiers
 		heavy_attack.hitbox.source = self
+	for shape_node: CollisionShape2D in _form_shape_nodes():
+		shape_node.shape = RectangleShape2D.new()
 	if human_form:
 		_apply_form(human_form)
+	else:
+		push_error("Player.human_form is not set")
 
 
 func _input(event: InputEvent) -> void:
@@ -145,7 +149,7 @@ func _on_dash_timeout() -> void:
 
 
 func transform(form: Form) -> void:
-	if is_dead or form == null:
+	if is_dead or form == null or human_form == null:
 		return
 	if form == human_form:
 		revert()
@@ -169,14 +173,16 @@ func _apply_form(form: Form) -> void:
 	active_form = form
 	speed = form.speed
 	if sprite:
-		sprite.sprite_frames = form.sprite_frames
+		var frames: SpriteFrames = form.sprite_frames if form.sprite_frames else human_form.sprite_frames
+		if frames:
+			sprite.sprite_frames = frames
 		update_animation()
 	if light_attack and form.light:
 		_apply_attack(light_attack, form.light)
 	if heavy_attack and form.heavy:
 		_apply_attack(heavy_attack, form.heavy)
 	if hurtbox_shape:
-		hurtbox_shape.shape = _rect(form.hurtbox_size)
+		(hurtbox_shape.shape as RectangleShape2D).size = form.hurtbox_size
 
 
 func _apply_attack(melee: MeleeAttackComponent, data: FormAttack) -> void:
@@ -185,15 +191,20 @@ func _apply_attack(melee: MeleeAttackComponent, data: FormAttack) -> void:
 	melee.windup_time = data.windup_time
 	melee.active_time = data.active_time
 	melee.recovery_time = data.recovery_time
-	melee.shape.shape = _rect(data.shape_size)
+	(melee.shape.shape as RectangleShape2D).size = data.shape_size
 	if data.attack:
 		melee.hitbox.attack = data.attack.duplicate() as Attack
 
 
-static func _rect(size: Vector2) -> RectangleShape2D:
-	var rect: RectangleShape2D = RectangleShape2D.new()
-	rect.size = size
-	return rect
+func _form_shape_nodes() -> Array[CollisionShape2D]:
+	var nodes: Array[CollisionShape2D] = []
+	if hurtbox_shape:
+		nodes.append(hurtbox_shape)
+	if light_attack:
+		nodes.append(light_attack.shape)
+	if heavy_attack:
+		nodes.append(heavy_attack.shape)
+	return nodes
 
 
 func update_aim(cursor: Vector2) -> void:
