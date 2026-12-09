@@ -90,7 +90,7 @@ From the GDD. Keyboard: WASD (physical keys, so ZQSD on AZERTY) `move_*`, left m
 - Static typing everywhere; `project.godot` warns on untyped declarations and unsafe property/method access and call arguments. `:=` is fine when the type is inferred from a typed expression.
 - One `class_name` per script, snake_case file name matching it. Components end in `Component`.
 - Commits: conventional, `feat|fix|refactor|chore|doc(scope): …`. Scopes: core, player, enemies, combat, map, overworld, runes, ui, proto, design.
-- Remote is Codeberg (`codeberg.org/Injust/aileen-cursed-forest`), so no `gh`.
+- Remote is Codeberg (`codeberg.org/Injust/aileen-cursed-forest`, **public**), so no `gh`: use `tea` (login `codeberg`, default) for PRs, issues and releases, and `tea api` for the rest. Forgejo Actions are disabled on the repo.
 
 ## Lineage pitfalls (do not reproduce)
 
