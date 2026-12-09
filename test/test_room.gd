@@ -71,11 +71,19 @@ func test_hud_bound_to_aileen() -> void:
 	assert_eq(hud.health_bar.resource, health)
 	assert_eq(hud.mana_bar.resource, room.player.mana)
 	assert_eq(hud.rune_indicator.player, room.player)
+	assert_eq(hud.transform_indicator.player, room.player)
 	assert_true(hud.health_bar.visible)
 	assert_eq(hud.health_bar.value, float(health.max_value))
 	assert_eq(hud.mana_bar.value, float(room.player.mana.max_value))
 	health.current -= 3
 	assert_eq(hud.health_bar.value, float(health.max_value - 3))
+
+
+func test_summons_go_into_the_room() -> void:
+	var room: Room = _room()
+	if room == null:
+		return
+	assert_eq(room.player.summoner.container, room.get_node("Summons"))
 
 
 func _room() -> Room:

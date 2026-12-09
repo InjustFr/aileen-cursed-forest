@@ -3,16 +3,18 @@ extends Entity
 
 enum DashDirection { MOVEMENT, AIM }
 
-@export var speed: float = 80.0
 @export var health: ResourceComponent
 @export var mana: ResourceComponent
 @export var hurtbox: HurtboxComponent
+@export var hurtbox_shape: CollisionShape2D
+@export var human_form: Form = preload("res://src/entities/player/forms/human.tres")
 @export var light_attack: MeleeAttackComponent
 @export var dash_distance: float = 48.0
 @export var dash_duration: float = 0.15
 @export var dash_cooldown: float = 0.4
 @export var dash_direction: DashDirection = DashDirection.MOVEMENT
 @export var heavy_attack: MeleeAttackComponent
+@export var summoner: SummonComponent
 @export var knockback_duration: float = 0.15
 @export var hit_flash_color: Color = Color(1, 0.25, 0.25)
 @export var hit_flash_duration: float = 0.1
@@ -21,7 +23,15 @@ enum DashDirection { MOVEMENT, AIM }
 
 signal runes_changed
 signal dashed(direction: Vector2)
+signal transformed(form: Form)
+signal reverted
+signal summoned(beast: Summon)
 
+var speed: float = 80.0
+var active_form: Form
+var form_time_left: float:
+	get:
+		return _form_timer.time_left if _form_timer else 0.0
 var aim: Vector2 = Vector2.DOWN
 var using_pad: bool = false
 var attack_modifiers: Array[Callable] = []
@@ -35,6 +45,7 @@ var _dashing: bool = false
 var _dash_velocity: Vector2 = Vector2.ZERO
 var _dash_timer: Timer
 var _dash_cooldown_timer: Timer
+var _form_timer: Timer
 
 
 func _ready() -> void:
@@ -42,6 +53,10 @@ func _ready() -> void:
 	_flash_timer.one_shot = true
 	_flash_timer.timeout.connect(_on_flash_timeout)
 	add_child(_flash_timer)
+	_form_timer = Timer.new()
+	_form_timer.one_shot = true
+	_form_timer.timeout.connect(revert)
+	add_child(_form_timer)
 	_dash_timer = _make_dash_timer()
 	_dash_timer.timeout.connect(_on_dash_timeout)
 	_dash_cooldown_timer = _make_dash_timer()
@@ -55,6 +70,12 @@ func _ready() -> void:
 	if heavy_attack:
 		heavy_attack.hitbox.modifiers = attack_modifiers
 		heavy_attack.hitbox.source = self
+	for shape_node: CollisionShape2D in _form_shape_nodes():
+		shape_node.shape = RectangleShape2D.new()
+	if human_form:
+		_apply_form(human_form)
+	else:
+		push_error("Player.human_form is not set")
 
 
 func _input(event: InputEvent) -> void:
@@ -91,6 +112,10 @@ func _physics_process(delta: float) -> void:
 			light_attack.trigger(aim)
 		elif Input.is_action_just_pressed(&"heavy_attack"):
 			heavy_attack.trigger(aim)
+	if summoner and Input.is_action_just_pressed(&"summon"):
+		var beast: Summon = summoner.trigger()
+		if beast:
+			summoned.emit(beast)
 	update_animation()
 
 
@@ -125,6 +150,65 @@ func _on_dash_timeout() -> void:
 	_dashing = false
 	if dash_cooldown > 0.0:
 		_dash_cooldown_timer.start(dash_cooldown)
+
+
+func transform(form: Form) -> void:
+	if is_dead or form == null or human_form == null:
+		return
+	if form == human_form:
+		revert()
+		return
+	if form.duration <= 0.0:
+		return
+	_apply_form(form)
+	_form_timer.start(form.duration)
+	transformed.emit(form)
+
+
+func revert() -> void:
+	_form_timer.stop()
+	if is_dead or active_form == human_form or human_form == null:
+		return
+	_apply_form(human_form)
+	reverted.emit()
+
+
+func _apply_form(form: Form) -> void:
+	active_form = form
+	speed = form.speed
+	if sprite:
+		var frames: SpriteFrames = form.sprite_frames if form.sprite_frames else human_form.sprite_frames
+		if frames:
+			sprite.sprite_frames = frames
+		update_animation()
+	if light_attack and form.light:
+		_apply_attack(light_attack, form.light)
+	if heavy_attack and form.heavy:
+		_apply_attack(heavy_attack, form.heavy)
+	if hurtbox_shape:
+		(hurtbox_shape.shape as RectangleShape2D).size = form.hurtbox_size
+
+
+func _apply_attack(melee: MeleeAttackComponent, data: FormAttack) -> void:
+	melee.cancel()
+	melee.offset = data.offset
+	melee.windup_time = data.windup_time
+	melee.active_time = data.active_time
+	melee.recovery_time = data.recovery_time
+	(melee.shape.shape as RectangleShape2D).size = data.shape_size
+	if data.attack:
+		melee.hitbox.attack = data.attack.duplicate() as Attack
+
+
+func _form_shape_nodes() -> Array[CollisionShape2D]:
+	var nodes: Array[CollisionShape2D] = []
+	if hurtbox_shape:
+		nodes.append(hurtbox_shape)
+	if light_attack:
+		nodes.append(light_attack.shape)
+	if heavy_attack:
+		nodes.append(heavy_attack.shape)
+	return nodes
 
 
 func update_aim(cursor: Vector2) -> void:
@@ -162,6 +246,7 @@ func _on_depleted() -> void:
 	_knockback = Vector2.ZERO
 	_dashing = false
 	_dash_timer.stop()
+	_form_timer.stop()
 	if light_attack:
 		light_attack.cancel()
 	if heavy_attack:

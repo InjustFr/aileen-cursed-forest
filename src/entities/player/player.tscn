@@ -5,55 +5,13 @@
 [ext_resource type="Script" path="res://src/entities/components/hurtbox_component.gd" id="3_hurtbox"]
 [ext_resource type="Script" path="res://src/entities/components/melee_attack_component.gd" id="4_melee"]
 [ext_resource type="Script" path="res://src/entities/components/hitbox_component.gd" id="5_hitbox"]
-[ext_resource type="Script" path="res://src/entities/components/attack.gd" id="6_attack"]
-[ext_resource type="Texture2D" uid="uid://ws0lcwrjaaxs" path="res://assets/aileen.png" id="2_aileen"]
+[ext_resource type="Script" path="res://src/entities/components/summon_component.gd" id="6_summon"]
+[ext_resource type="PackedScene" path="res://src/entities/summons/test_summon/test_summon.tscn" id="7_test_summon"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
-size = Vector2(12, 24)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_swing"]
-size = Vector2(16, 20)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_heavy_swing"]
-size = Vector2(24, 24)
-
-[sub_resource type="Resource" id="Resource_light_attack"]
-script = ExtResource("6_attack")
-damage = 1
-knockback = 40.0
-
-[sub_resource type="Resource" id="Resource_heavy_attack"]
-script = ExtResource("6_attack")
-damage = 3
-knockback = 120.0
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_aileen"]
-atlas = ExtResource("2_aileen")
-region = Rect2(16, 16, 32, 32)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_aileen")
-}],
-"loop": true,
-"name": &"idle",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_aileen")
-}],
-"loop": true,
-"name": &"walk",
-"speed": 5.0
-}]
-
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana", "hurtbox", "light_attack", "heavy_attack")]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana", "hurtbox", "hurtbox_shape", "light_attack", "heavy_attack", "summoner")]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
@@ -61,17 +19,16 @@ sprite = NodePath("Sprite")
 health = NodePath("Health")
 mana = NodePath("Mana")
 hurtbox = NodePath("Hurtbox")
+hurtbox_shape = NodePath("Hurtbox/CollisionShape2D")
 light_attack = NodePath("LightAttack")
 heavy_attack = NodePath("HeavyAttack")
+summoner = NodePath("SummonComponent")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 13)
 shape = SubResource("RectangleShape2D_feet")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
-sprite_frames = SubResource("SpriteFrames_player")
-animation = &"idle"
-autoplay = "idle"
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_resource")
@@ -87,7 +44,6 @@ health = NodePath("../Health")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
 position = Vector2(0, 3)
-shape = SubResource("RectangleShape2D_hurt")
 
 [node name="LightAttack" type="Node" parent="." node_paths=PackedStringArray("hitbox", "shape")]
 script = ExtResource("4_melee")
@@ -99,10 +55,8 @@ collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("5_hitbox")
-attack = SubResource("Resource_light_attack")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
-shape = SubResource("RectangleShape2D_swing")
 
 [node name="MissingArt" type="ColorRect" parent="Hitbox"]
 offset_left = -8.0
@@ -116,20 +70,14 @@ color = Color(1, 0, 1, 1)
 script = ExtResource("4_melee")
 hitbox = NodePath("../HeavyHitbox")
 shape = NodePath("../HeavyHitbox/CollisionShape2D")
-offset = 18.0
-windup_time = 0.3
-active_time = 0.15
-recovery_time = 0.45
 
 [node name="HeavyHitbox" type="Area2D" parent="."]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("5_hitbox")
-attack = SubResource("Resource_heavy_attack")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HeavyHitbox"]
-shape = SubResource("RectangleShape2D_heavy_swing")
 
 [node name="MissingArt" type="ColorRect" parent="HeavyHitbox"]
 offset_left = -12.0
@@ -138,3 +86,8 @@ offset_right = 12.0
 offset_bottom = 12.0
 mouse_filter = 2
 color = Color(1, 0, 1, 1)
+
+[node name="SummonComponent" type="Node" parent="." node_paths=PackedStringArray("entity")]
+script = ExtResource("6_summon")
+summon_scene = ExtResource("7_test_summon")
+entity = NodePath("..")
