@@ -31,9 +31,9 @@ Louis designs, Claude implements. Art is slower to make than code, so features n
 
 - **Never generate assets**: no drawn, edited, procedural or AI-made images, tiles, icons, fonts, sounds or music. Only pick files already in `assets/` (Pixel Crawler packs, or Louis's art such as `aileen.png`).
 - **Art never blocks a feature.** Nothing fits → a magenta rectangle (missing-texture style) the size of the thing, in a node named `MissingArt`, so `grep -r MissingArt src` lists every spot to replace. A static image but no animation → use the static image for every state. UI uses Godot's default theme until art exists. Reference each piece of art from one place (its scene or its Resource) so swapping it is a file change, not code.
-- **Never invent gameplay mechanics**: what an attack, enemy, form, summon, rune or item does, how it triggers and what it costs comes only from the GDD or the ticket. Missing → stop, ask Louis, label the ticket `needs design`.
-- **Tuning numbers** (speed, damage, HP, cooldown…) not given → `@export` or Resource field with a placeholder value; list them in the PR so Louis tunes them.
-- Tickets carry no spec until Louis writes the design into them.
+- **Never invent game loops or gameplay mechanics**: what an attack, enemy, form, summon, rune or item does, how it triggers, what it costs, and how a run flows come only from the GDD or the ticket. Missing → stop, ask Louis, label the ticket `needs design`.
+- **Everything that can take a placeholder, fill it and move on**: tuning numbers (speed, damage, HP, cooldown…), hitbox and collision shapes, sizes, offsets, timings, start positions, camera settings. Put each in an `@export` or Resource field (or the scene) with a placeholder value and list them in the PR; Louis opens the project and refines them. A missing placeholder value never blocks a ticket.
+- Tickets carry no mechanic until Louis writes it into them; a ticket that only waits on placeholder values is not `needs design`.
 
 ## Target layout
 
