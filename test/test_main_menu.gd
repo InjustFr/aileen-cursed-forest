@@ -58,15 +58,10 @@ func test_settings_opens_and_back_restores_menu_focus() -> void:
 
 func test_ambient_music_defaults_to_null() -> void:
 	var menu: MainMenu = _menu()
-	if menu == null:
-		return
 	assert_null(menu.ambient_music)
 
 
 func test_opening_requests_ambient_music() -> void:
-	if OS.has_environment("AILEEN_NO_ASSETS"):
-		pending("Pixel Crawler packs not available")
-		return
 	var stream := AudioStreamGenerator.new()
 	var menu: MainMenu = (load(MENU_PATH) as PackedScene).instantiate()
 	menu.ambient_music = stream
