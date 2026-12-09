@@ -1,0 +1,96 @@
+# Aileen and the Cursed Forest
+
+Top-down 2D pixel-art action roguelite in Godot (GDScript). Aileen, a druid, fights corrupted enemies in arena encounters with a staff (light/heavy attacks), a dash, animal transformations (bear, wolf, lynx) and summoned beasts. Between encounters the player picks the next node on a hex-grid overworld map, trading time and corruption for loot (Ship of Fools). Runes (Hades-style boons) and equipment transform abilities. Design: `doc/game-design-document.md`. Board: https://kan.bn/9xpwt8ul078e/aileen-dev
+
+State (2026-12-09): one prototype room (`src/map/room.tscn`, tilemap + placeholder sprites). No scripts yet. The architecture below is the **target**; build toward it, do not scaffold empty folders or components ahead of need.
+
+This game is the successor of two Louis prototypes. Reuse their ideas, not their code verbatim (see "Lineage" for their known bugs):
+- `~/Dev/natures-champion` (isometric, same druid concept): component nodes wired by `@export`, generic resource component for health/mana, `Stats`/form Resources, upgrade Resources carrying an optional script, strict typing, CLAUDE.md pitfalls.
+- `~/Dev/CallOfTheMask` (top-down roguelite): feature-based folders, Hitbox→Health chain with `died` signal, `LevelResource`/`EnemySpawnSet` data Resources, main menu → game root → restart flow.
+
+## Engine and running
+
+- `project.godot` features say **4.5**; the installed editor is **4.7.2 mono** (`/Applications/Godot.app`). Opening in the editor may bump `config/features` and add `.uid` files: commit that on its own, never mixed with gameplay.
+- `make run` runs the game, `make editor` opens the editor, `make check` runs the main scene headless ~2 s and fails on any engine error (filters the `.NET`/`dotnet` noise of the mono build). `check` only parses scripts the main scene loads.
+- 640×360 viewport, window 1280×720, `stretch/mode=viewport`, integer scale, nearest filter. Pixel art: keep positions integer-friendly, 16 px tiles.
+- Do not hand-edit `.tscn`/`.tres` beyond simple property values; the editor owns `uid`, `load_steps` and sub-resource ids. Never reference `res://.godot/imported/...` (editor drag artifact).
+
+## Assets and licence
+
+- `assets/Pixel_Crawler/` (Anokolisa packs: Free Pack, Fairy Forest, Cave, …) is **gitignored on purpose**: the licence forbids redistributing the assets. `src/map/room_tileset.tres` depends on `Pixel Crawler - Fairy Forest 1.7/Assets/Tiles.png` and `Tree.png`, so a fresh clone needs the packs copied in locally.
+- `assets/aileen.png` (128×64, 32 px cells) is the Aileen character sheet, outside the Pixel Crawler folder, so it is not ignored: commit it with its `.import`.
+
+## Target layout
+
+Feature folders under `src/`, scene next to its script, data `.tres` next to the feature that defines its Resource class:
+
+```
+src/game/            game.tscn/gd: run root (owns RunState, swaps overworld ↔ encounter), main_menu
+src/entities/
+  components/        shared *Component nodes (health, hurtbox, hitbox, movement, …)
+  entity.gd          Entity base (CharacterBody2D): facing, shared anim switch
+  player/            Aileen, player-only components, forms/ (Form resources: human, bear, wolf, lynx)
+  enemies/           enemy.gd base + one folder per enemy
+  summons/           companion beasts
+src/encounters/      Encounter / SpawnWave resources, arena scenes, spawner
+src/map/             arenas' tilesets and rooms (current prototype lives here)
+src/overworld/       hex map generation + view
+src/runes/           Rune resource + RuneEffect scripts + .tres
+src/equipment/       Equipment resource + .tres
+src/ui/              hud (health, mana, runes), menus, ui/components
+src/utils/           state_machine.gd and small helpers
+```
+
+## Architecture rules
+
+### Entities: composition, thin inheritance
+
+- `Entity extends CharacterBody2D` holds what every body shares: `facing: Vector2`, the idle/walk/flip animation switch, death hook. `Player` and `Enemy` extend it; concrete enemies extend `Enemy`. Keeps the duplication of CallOfTheMask's `imp.gd`/`skeleton.gd` out.
+- Behaviour lives in child `*Component` nodes with a `class_name`. Components get their collaborators by `@export var x: SomeComponent` (or `entity: Entity`) set in the `.tscn`; no `get_node`/`$Path` between components. The body itself owns `velocity` (no VelocityComponent blackboard: CharacterBody2D already has one).
+- `ResourceComponent` is generic current/max for health **and** mana: signals `changed(current, max)` and `depleted` (emitted once). Initialise `current` from exports in `_ready`, not in a field initialiser.
+- Combat: `HitboxComponent` (Area2D, deals: carries an `Attack`) entering `HurtboxComponent` (Area2D, receives) → hurtbox applies to its health `ResourceComponent`. Hurtbox owns invulnerability (`invulnerable` flag + i-frame Timer) so dash i-frames and post-hit i-frames share one path.
+- `Attack` is a small data object (damage, knockback, source, tags). It passes through the attacker's modifiers before it lands, which is the hook runes use (freeze, burn, lightning…).
+- State machine: tiny Callable FSM (`add_state(id, update, enter, exit)`, deferred `change_state`) from both prototypes, but it **extends RefCounted** and states are keyed by an enum, not strings. Used by player (idle/move/attack/dash) and enemies.
+- Timing with `Timer` nodes or `SceneTreeTimer`, not `Time.get_ticks_msec()`.
+
+### Data as Resources
+
+- `Form` (Resource): sprite frames, speed, light/heavy attack definitions, hurtbox size. Human is a form too; transformation swaps the active form for a duration then restores it.
+- Stats are computed: base (from the form + equipment) plus modifiers, exposed read-only. Never a getter that returns a fresh copy behind a setter that stores the base (natures-champion's `StatsComponent` bug: writes vanish, upgrades double-count).
+- `Rune` / `Equipment` (Resource): stat modifiers + optional `RuneEffect` script with `on_equip(player)` / `on_unequip(player)` that connects to player signals (`attack_landed`, `dashed`, `transformed`…). Unequip must undo exactly what equip did.
+- `Encounter` (Resource): arena scene + `Array[SpawnWave]`; `SpawnWave` holds weighted `enemy: PackedScene` + count. Arena emits `cleared` when the last enemy dies (count deaths, do not inspect `get_children()` timing).
+
+### Run flow and coupling
+
+- `Game` owns a `RunState` (seed, overworld map, corruption turn, player health/mana, runes, equipment) and passes it down to what it instantiates. **References down, signals up.** No `Global` service locator (CallOfTheMask's `Global.level.room_map` reach-ins). Add an autoload only for something truly global (audio bus manager, settings) and say why in this file.
+- Overworld node chosen → `Game` instantiates the encounter arena with its `Encounter` data → arena `cleared` → back to the overworld. Restart = free the run subtree and build a new `RunState`.
+- Spawned projectiles/effects go into a container the arena exposes, not `get_parent()` of the shooter.
+
+## Physics layers
+
+| Bit | Name | On it | Masks |
+|---|---|---|---|
+| 1 | world | tileset walls, props | — |
+| 2 | player | Aileen body, summons | world, enemies |
+| 3 | enemies | enemy bodies | world, player |
+| 4 | player_hitbox | Aileen/summon HitboxComponents | enemy hurtboxes look at 4 |
+| 5 | enemy_hitbox | enemy HitboxComponents | player hurtbox looks at 5 |
+| 6 | interactable | overworld exits, chests, shops | player interact area looks at 6 |
+
+Hurtboxes sit on no layer, they only mask the opposing hitbox layer. Use layer names in the inspector; never set `collision_layer` as a magic number in code.
+
+## Input map
+
+From the GDD. Keyboard: WASD (physical keys, so ZQSD on AZERTY) `move_*`, left mouse `light_attack`, right mouse `heavy_attack`, Space `dash`, E `interact`, R `transform`, F `summon`. Xbox pad: left stick move, X light, Y heavy, A dash, RB interact, LT transform, RT summon. Aim direction with the mouse on keyboard, right stick on pad (not mapped yet).
+
+## Conventions
+
+- Static typing everywhere; `project.godot` warns on untyped declarations and unsafe property/method access and call arguments. `:=` is fine when the type is inferred from a typed expression.
+- One `class_name` per script, snake_case file name matching it. Components end in `Component`.
+- Commits: conventional, `feat|fix|refactor|chore|doc(scope): …`. Scopes: core, player, enemies, combat, map, overworld, runes, ui, proto, design.
+- Remote is Codeberg (`codeberg.org/Injust/aileen-cursed-forest`), so no `gh`.
+
+## Lineage pitfalls (do not reproduce)
+
+- natures-champion: StateMachine extends Node but never enters the tree (leak) → RefCounted. `WeaponComponent` adds a new weapon on every stats change without freeing the old one. `Array.remove_at(find(x))` with `find == -1` removes the last element. `while` loop picking a matching entry point loops forever if none matches.
+- CallOfTheMask: `HealthComponent.take_damage` emits `died` again on every hit below zero and clamps after emitting. `Level` god object (generation + camera + teleport). Four copy-pasted door scripts (use one script with an exported direction).
