@@ -96,7 +96,7 @@ Hurtboxes sit on no layer, they only mask the opposing hitbox layer. Use layer n
 
 ## Input map
 
-From the GDD. Keyboard: WASD (physical keys, so ZQSD on AZERTY) `move_*`, left mouse `light_attack`, right mouse `heavy_attack`, Space `dash`, E `interact`, R `transform`, F `summon`. Xbox pad: left stick move, X light, Y heavy, A dash, RB interact, LT transform, RT summon. Aim direction with the mouse on keyboard, right stick on pad (not mapped yet).
+From the GDD. Keyboard: WASD (physical keys, so ZQSD on AZERTY) `move_*`, left mouse `light_attack`, right mouse `heavy_attack`, Space `dash`, E `interact`, R `transform`, F `summon`. Xbox pad: left stick move, X light, Y heavy, A dash, RB interact, LT transform, RT summon. Aim direction with the mouse on keyboard, right stick on pad. Aim is mapped: `aim_left/right/up/down` on right-stick axes 2/3 (pad-only, deadzone 0.2), mouse read by cursor position (no action). `Player.aim` is the unit direction; `using_pad` (last device used) picks the source, and a resting stick falls back to `facing`.
 
 ## Conventions
 
