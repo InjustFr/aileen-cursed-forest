@@ -15,6 +15,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Audio.play_music(null, 0.0)
 	Audio.settings_path = previous_settings_path
 	DirAccess.remove_absolute(TEST_SETTINGS_PATH)
 	for bus: StringName in [Audio.MASTER, Audio.MUSIC, Audio.SFX]:
@@ -61,6 +62,24 @@ func test_settings_opens_and_back_restores_menu_focus() -> void:
 	assert_true(menu.main_panel.visible)
 	assert_false(menu.settings_menu.visible)
 	assert_eq(menu.get_viewport().gui_get_focus_owner(), settings)
+
+
+func test_ambient_music_defaults_to_null() -> void:
+	var menu: MainMenu = _menu()
+	if menu == null:
+		return
+	assert_null(menu.ambient_music)
+
+
+func test_opening_requests_ambient_music() -> void:
+	if OS.has_environment("AILEEN_NO_ASSETS"):
+		pending("Pixel Crawler packs not available")
+		return
+	var stream := AudioStreamGenerator.new()
+	var menu: MainMenu = (load(MENU_PATH) as PackedScene).instantiate()
+	menu.ambient_music = stream
+	add_child_autofree(menu)
+	assert_eq(Audio._active.stream, stream)
 
 
 func test_game_scene_is_game() -> void:
