@@ -19,6 +19,7 @@ This game is the successor of two Louis prototypes. Reuse their ideas, not their
 
 ## Assets and licence
 
+- Code: MIT (`LICENSE`). Original art in `assets/`: CC BY-SA 4.0 (`assets/LICENSE.md`). Codeberg's hosted CI runners require this free licence.
 - `assets/Pixel_Crawler/` (Anokolisa packs: Free Pack, Fairy Forest, Cave, …) is **gitignored on purpose**: the licence forbids redistributing the assets. `src/map/room_tileset.tres` depends on `Pixel Crawler - Fairy Forest 1.7/Assets/Tiles.png` and `Tree.png`, so a fresh clone needs the packs copied in locally.
 - `assets/aileen.png` (128×64, 32 px cells) is the Aileen character sheet, outside the Pixel Crawler folder, so it is not ignored: commit it with its `.import`.
 
