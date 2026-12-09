@@ -222,8 +222,7 @@ func test_overlap_kept_across_same_size_revert() -> void:
 	var form: Form = _form()
 	form.hurtbox_size = player.human_form.hurtbox_size
 	player.transform(form)
-	await wait_physics_frames(3)
-	player.revert()
+	await wait_for_signal(player.reverted, 1.0)
 	await wait_physics_frames(3)
 	assert_eq(player.health.current, player.health.max_value - 1)
 	assert_signal_emit_count(player.hurtbox, "hurt", 1)
