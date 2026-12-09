@@ -172,6 +172,7 @@ func test_no_shared_resource_mutated() -> void:
 
 
 
+<<<<<<< HEAD
 func _shapes(p: Player) -> Array[Shape2D]:
 	return [p.hurtbox_shape.shape, p.light_attack.shape.shape, p.heavy_attack.shape.shape]
 
@@ -251,3 +252,13 @@ func test_null_human_form_fails_loudly() -> void:
 	broken.transform(_form())
 	assert_null(broken.active_form)
 	assert_signal_not_emitted(broken, "transformed")
+=======
+func test_form_time_left_follows_timer() -> void:
+	assert_eq(player.form_time_left, 0.0)
+	player.transform(_form(0.5))
+	assert_almost_eq(player.form_time_left, 0.5, 0.05)
+	await wait_seconds(0.2)
+	assert_lt(player.form_time_left, 0.4)
+	player.revert()
+	assert_eq(player.form_time_left, 0.0)
+>>>>>>> origin/milestone/0.3.0
