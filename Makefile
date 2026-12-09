@@ -1,6 +1,9 @@
 GODOT ?= /Applications/Godot.app/Contents/MacOS/Godot
+# Keep in step with .github/workflows/ci.yml
+GODOT_VERSION ?= 4.7.2
+TEMPLATES_DIR ?= $(HOME)/Library/Application Support/Godot/export_templates/$(GODOT_VERSION).stable
 
-.PHONY: run editor check test qa
+.PHONY: run editor check test qa templates export
 
 run:
 	$(GODOT) --path .
@@ -20,3 +23,19 @@ test:
 	$(GODOT) --headless -s addons/gut/gut_cmdln.gd
 
 qa: check test
+
+# Installs the standard (non-mono) export templates once per machine, SHA-512 checked like the editor in CI.
+templates:
+	@set -e; base="https://github.com/godotengine/godot/releases/download/$(GODOT_VERSION)-stable"; \
+	tpz="Godot_v$(GODOT_VERSION)-stable_export_templates.tpz"; mkdir -p build/templates; cd build/templates; \
+	curl -fsSLO "$$base/$$tpz"; \
+	curl -fsSL "$$base/SHA512-SUMS.txt" | grep " $$tpz\$$" | shasum -a 512 -c -; \
+	unzip -q -o "$$tpz"; mkdir -p "$(dir $(TEMPLATES_DIR))"; mv templates "$(TEMPLATES_DIR)"; rm -f "$$tpz"; \
+	echo "templates: installed in $(TEMPLATES_DIR)"
+
+# Release builds of both presets into build/ (gitignored: they embed the Pixel Crawler packs, never commit or publish them). Needs `make templates`.
+export:
+	@$(GODOT) --headless --import >/dev/null 2>&1
+	mkdir -p build/windows build/macos
+	$(GODOT) --headless --path . --export-release "Windows Desktop" build/windows/Aileen.exe
+	$(GODOT) --headless --path . --export-release "macOS" build/macos/Aileen.app
