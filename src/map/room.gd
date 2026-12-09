@@ -3,6 +3,8 @@ extends Node2D
 
 @export var player: Player
 @export var hud: Hud
+# Game sets it before add_child; read from #57 on
+var run_state: RunState
 
 
 func _ready() -> void:
