@@ -206,3 +206,29 @@ func test_overlap_wrong_layer_ignored() -> void:
 	var health: ResourceComponent = _overlap_health(ENEMY_HITBOX_BIT)
 	await wait_physics_frames(3)
 	assert_eq(health.current, 10)
+
+
+func test_receive_returns_whether_damage_applied() -> void:
+	var hurtbox: HurtboxComponent = _hurtbox(_health(10), 0.5)
+	assert_true(hurtbox.receive(_attack(1)))
+	assert_false(hurtbox.receive(_attack(1)))
+
+
+func test_landed_emitted_once_with_hurtbox() -> void:
+	var hurtbox: HurtboxComponent = _hurtbox(_health(10), 0.5)
+	var hitbox: HitboxComponent = add_child_autofree(HitboxComponent.new())
+	hitbox.attack = _attack(3)
+	watch_signals(hitbox)
+	hurtbox.area_entered.emit(hitbox)
+	assert_signal_emit_count(hitbox, "landed", 1)
+	assert_signal_emitted_with_parameters(hitbox, "landed", [hurtbox])
+
+
+func test_landed_not_emitted_when_invulnerable() -> void:
+	var hurtbox: HurtboxComponent = _hurtbox(_health(10), 0.0)
+	hurtbox.start_invulnerability(1.0)
+	var hitbox: HitboxComponent = add_child_autofree(HitboxComponent.new())
+	hitbox.attack = _attack(3)
+	watch_signals(hitbox)
+	hurtbox.area_entered.emit(hitbox)
+	assert_signal_not_emitted(hitbox, "landed")

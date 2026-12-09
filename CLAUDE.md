@@ -45,6 +45,7 @@ src/entities/
   player/            Aileen, player-only components, forms/ (Form resources: human, bear, wolf, lynx)
   enemies/           enemy.gd base + one folder per enemy
   summons/           companion beasts
+  projectiles/       projectile.tscn/gd: enemy shot (Node2D + enemy HitboxComponent), `launch(container, at, toward, source)`
 src/encounters/      Encounter / SpawnWave resources, arena scenes, spawner
 src/map/             arenas' tilesets and rooms (current prototype lives here)
 src/overworld/       hex map generation + view
@@ -96,7 +97,7 @@ Hurtboxes sit on no layer, they only mask the opposing hitbox layer. Use layer n
 
 ## Input map
 
-From the GDD. Keyboard: WASD (physical keys, so ZQSD on AZERTY) `move_*`, left mouse `light_attack`, right mouse `heavy_attack`, Space `dash`, E `interact`, R `transform`, F `summon`. Xbox pad: left stick move, X light, Y heavy, A dash, RB interact, LT transform, RT summon. Aim direction with the mouse on keyboard, right stick on pad (not mapped yet).
+From the GDD. Keyboard: WASD (physical keys, so ZQSD on AZERTY) `move_*`, left mouse `light_attack`, right mouse `heavy_attack`, Space `dash`, E `interact`, R `transform`, F `summon`. Xbox pad: left stick move, X light, Y heavy, A dash, RB interact, LT transform, RT summon. Aim direction with the mouse on keyboard, right stick on pad. Aim is mapped: `aim_left/right/up/down` on right-stick axes 2/3 (pad-only, deadzone 0.2), mouse read by cursor position (no action). `Player.aim` is the unit direction; `using_pad` (last device used) picks the source, and a resting stick falls back to `facing`.
 
 ## Conventions
 
