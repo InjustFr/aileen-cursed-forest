@@ -85,8 +85,12 @@ func test_wall_stops_player() -> void:
 	Input.action_press(&"move_right")
 	await wait_physics_frames(60)
 	assert_lt(player.position.x, 25.0, "player must stay left of the wall")
-	assert_eq(player.velocity, Vector2.ZERO)
+	assert_eq(player.get_real_velocity(), Vector2.ZERO)
 	assert_eq(player.facing, Vector2.RIGHT)
+
+
+func test_player_scene_uses_floating_motion_mode() -> void:
+	assert_eq(player.motion_mode, CharacterBody2D.MOTION_MODE_FLOATING)
 
 
 func test_collision_layers() -> void:

@@ -89,5 +89,133 @@ func test_hud_scene_layout_and_mouse() -> void:
 	assert_not_null(hud.health_bar)
 	assert_false(hud.health_bar.show_percentage)
 	assert_eq(hud.health_bar.get_global_rect().position, Vector2(8, 8))
+	assert_not_null(hud.mana_bar)
+	assert_false(hud.mana_bar.show_percentage)
+	hud.health_bar.resource = add_child_autofree(_component())
+	hud.mana_bar.resource = add_child_autofree(_component())
+	var player: Player = add_child_autofree(Player.new())
+	_rune().equip(player)
+	hud.rune_indicator.player = player
+	await wait_process_frames(2)
+	var health_rect: Rect2 = hud.health_bar.get_global_rect()
+	var mana_rect: Rect2 = hud.mana_bar.get_global_rect()
+	assert_eq(mana_rect.position.x, 8.0)
+	assert_gte(mana_rect.position.y, health_rect.end.y)
+	assert_eq(mana_rect.size, health_rect.size)
+	for node: Node in hud.find_children("*", "Control", true, false):
+		assert_eq((node as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE, node.name)
+
+
+func test_hud_mana_bar_tracks_player_mana_only() -> void:
+	var hud: Hud = add_child_autofree((load("res://src/ui/hud/hud.tscn") as PackedScene).instantiate() as Hud)
+	var player: Player = add_child_autofree((load("res://src/entities/player/player.tscn") as PackedScene).instantiate() as Player)
+	hud.health_bar.resource = player.health
+	hud.mana_bar.resource = player.mana
+	assert_eq(hud.mana_bar.value, hud.mana_bar.max_value)
+	player.mana.current = 4
+	assert_eq(hud.mana_bar.value, 4.0)
+	assert_eq(hud.health_bar.value, hud.health_bar.max_value)
+
+
+func _rune(icon: Texture2D = null) -> Rune:
+	var rune: Rune = Rune.new()
+	rune.icon = icon
+	return rune
+
+
+func _player() -> Player:
+	return add_child_autofree(Player.new())
+
+
+func _indicator() -> RuneIndicator:
+	return add_child_autofree(RuneIndicator.new())
+
+
+func test_indicator_unbound_hidden_zero_runes_no_cells_null_clears() -> void:
+	var indicator: RuneIndicator = _indicator()
+	assert_false(indicator.visible)
+	var player: Player = _player()
+	indicator.player = player
+	assert_true(indicator.visible)
+	assert_eq(indicator.get_child_count(), 0)
+	_rune().equip(player)
+	assert_eq(indicator.get_child_count(), 1)
+	indicator.player = null
+	assert_false(indicator.visible)
+	assert_eq(indicator.get_child_count(), 0)
+
+
+func test_indicator_follows_equip_and_unequip_synchronously() -> void:
+	var player: Player = _player()
+	var first: Rune = _rune(PlaceholderTexture2D.new())
+	first.equip(player)
+	_rune().equip(player)
+	var indicator: RuneIndicator = _indicator()
+	indicator.player = player
+	assert_eq(indicator.get_child_count(), 2)
+	_rune().equip(player)
+	assert_eq(indicator.get_child_count(), 3)
+	first.unequip()
+	assert_eq(indicator.get_child_count(), 2)
+	assert_is(indicator.get_child(0), ColorRect)
+
+
+func test_indicator_cells_missing_art_or_icon() -> void:
+	var player: Player = _player()
+	var icon: PlaceholderTexture2D = PlaceholderTexture2D.new()
+	_rune().equip(player)
+	_rune(icon).equip(player)
+	var indicator: RuneIndicator = _indicator()
+	indicator.player = player
+	var missing: ColorRect = indicator.get_child(0) as ColorRect
+	assert_eq(missing.name, &"MissingArt")
+	assert_eq(missing.custom_minimum_size, Vector2(16, 16))
+	assert_eq(missing.color, Color(1, 0, 1))
+	var textured: TextureRect = indicator.get_child(1) as TextureRect
+	assert_eq(textured.texture, icon)
+	assert_eq(textured.custom_minimum_size, Vector2(16, 16))
+
+
+func test_indicator_rebind_ignores_old_player_and_survives_free() -> void:
+	var a: Player = _player()
+	var b: Player = _player()
+	_rune().equip(b)
+	_rune().equip(b)
+	var indicator: RuneIndicator = _indicator()
+	indicator.player = a
+	indicator.player = b
+	assert_eq(indicator.get_child_count(), 2)
+	_rune().equip(a)
+	assert_eq(indicator.get_child_count(), 2)
+	b.free()
+	assert_eq(indicator.get_child_count(), 2)
+	indicator.player = a
+	assert_eq(indicator.get_child_count(), 1)
+	assert_push_error_count(0)
+
+
+func test_hud_rune_indicator_layout_and_mouse() -> void:
+	var hud: Hud = add_child_autofree((load("res://src/ui/hud/hud.tscn") as PackedScene).instantiate() as Hud)
+	var player: Player = _player()
+	for i: int in 10:
+		_rune().equip(player)
+	hud.health_bar.resource = add_child_autofree(_component())
+	hud.mana_bar.resource = add_child_autofree(_component())
+	hud.rune_indicator.player = player
+	await wait_process_frames(2)
+	var indicator: RuneIndicator = hud.rune_indicator
+	var rect: Rect2 = indicator.get_global_rect()
+	var health_rect: Rect2 = hud.health_bar.get_global_rect()
+	var mana_rect: Rect2 = hud.mana_bar.get_global_rect()
+	assert_eq(rect.position.x, 8.0)
+	assert_gte(rect.position.y, mana_rect.end.y)
+	assert_lte(rect.size.x, health_rect.size.x)
+	assert_eq(health_rect.size.x, 80.0)
+	assert_eq(health_rect.position, Vector2(8, 8))
+	assert_eq(mana_rect.size.x, 80.0)
+	var rows: Dictionary = {}
+	for cell: Node in indicator.get_children():
+		rows[(cell as Control).position.y] = true
+	assert_eq(rows.size(), 3)
 	for node: Node in hud.find_children("*", "Control", true, false):
 		assert_eq((node as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE, node.name)
