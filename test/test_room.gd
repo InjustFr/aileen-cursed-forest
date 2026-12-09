@@ -79,6 +79,13 @@ func test_hud_bound_to_aileen() -> void:
 	assert_eq(hud.health_bar.value, float(health.max_value - 3))
 
 
+func test_summons_go_into_the_room() -> void:
+	var room: Room = _room()
+	if room == null:
+		return
+	assert_eq(room.player.summoner.container, room.get_node("Summons"))
+
+
 func _room() -> Room:
 	if OS.has_environment("AILEEN_NO_ASSETS"):
 		pending("Pixel Crawler packs not available")
