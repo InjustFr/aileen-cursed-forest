@@ -120,6 +120,16 @@ func test_wrong_scene_pushes_error_and_spawns_nothing() -> void:
 	assert_not_null(player.summoner.trigger())
 
 
+func test_empty_scene_pushes_error_and_spawns_nothing() -> void:
+	player.summoner.summon_scene = PackedScene.new()
+	assert_null(player.summoner.trigger())
+	assert_push_error("summon_scene must be a Summon")
+	assert_engine_error("node count is 0")
+	assert_eq(container.get_child_count(), 0)
+	player.summoner.summon_scene = SUMMON_SCENE
+	assert_not_null(player.summoner.trigger())
+
+
 func test_freeing_container_frees_the_slot() -> void:
 	assert_not_null(player.summoner.trigger())
 	container.free()
