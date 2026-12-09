@@ -106,6 +106,40 @@ func test_press_at_max_does_nothing_then_respawns_after_death() -> void:
 	assert_signal_emit_count(player, "summoned", 2)
 
 
+func test_wrong_scene_pushes_error_and_spawns_nothing() -> void:
+	var wrong: PackedScene = PackedScene.new()
+	var root: Node2D = Node2D.new()
+	wrong.pack(root)
+	root.free()
+	player.summoner.summon_scene = wrong
+	assert_null(player.summoner.trigger())
+	assert_push_error("summon_scene must be a Summon")
+	assert_eq(container.get_child_count(), 0)
+	assert_no_new_orphans()
+	player.summoner.summon_scene = SUMMON_SCENE
+	assert_not_null(player.summoner.trigger())
+
+
+func test_freeing_container_frees_the_slot() -> void:
+	assert_not_null(player.summoner.trigger())
+	container.free()
+	var fresh: Node2D = add_child_autofree(Node2D.new())
+	player.summoner.container = fresh
+	var beast: Summon = player.summoner.trigger()
+	assert_not_null(beast)
+	assert_eq(beast.get_parent(), fresh)
+
+
+func test_beast_counts_once_when_it_dies_then_leaves_the_tree() -> void:
+	player.summoner.max_active = 2
+	var first: Summon = player.summoner.trigger()
+	assert_not_null(player.summoner.trigger())
+	first.health.current = 0
+	await wait_physics_frames(3)
+	assert_not_null(player.summoner.trigger())
+	assert_null(player.summoner.trigger())
+
+
 func test_lifetime_frees_and_emits_died_once() -> void:
 	var beast: Summon = _standalone_summon(0.05)
 	var deaths: Array[int] = _count_deaths(beast)
