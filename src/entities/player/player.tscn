@@ -53,7 +53,7 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana", "hurtbox", "light_attack", "heavy_attack")]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana", "hurtbox", "hurtbox_shape", "light_attack", "heavy_attack")]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
@@ -61,6 +61,7 @@ sprite = NodePath("Sprite")
 health = NodePath("Health")
 mana = NodePath("Mana")
 hurtbox = NodePath("Hurtbox")
+hurtbox_shape = NodePath("Hurtbox/CollisionShape2D")
 light_attack = NodePath("LightAttack")
 heavy_attack = NodePath("HeavyAttack")
 
