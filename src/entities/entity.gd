@@ -1,0 +1,22 @@
+class_name Entity
+extends CharacterBody2D
+## Shared base of Player and Enemy: facing and the idle/walk/flip animation switch.
+
+## Last direction moved toward, unit length.
+var facing: Vector2 = Vector2.DOWN
+## May be null or have no SpriteFrames: the entity still works.
+@export var sprite: AnimatedSprite2D
+
+
+## Call once per physics frame, after move_and_slide().
+func update_animation() -> void:
+	if sprite == null:
+		return
+	# Assumes the art faces right. Purely vertical facing keeps the last flip.
+	if facing.x != 0.0:
+		sprite.flip_h = facing.x < 0.0
+	var anim: StringName = &"walk" if velocity != Vector2.ZERO else &"idle"
+	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(anim):
+		return
+	if sprite.animation != anim or not sprite.is_playing():
+		sprite.play(anim)
