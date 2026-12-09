@@ -4,6 +4,7 @@ extends Entity
 @export var speed: float = 80.0
 @export var health: ResourceComponent
 @export var mana: ResourceComponent
+@export var light_attack: MeleeAttackComponent
 
 @export var pad_switch_threshold: float = 0.5
 
@@ -13,6 +14,12 @@ var aim: Vector2 = Vector2.DOWN
 var using_pad: bool = false
 var attack_modifiers: Array[Callable] = []
 var runes: Array[Rune] = []
+
+
+func _ready() -> void:
+	if light_attack:
+		light_attack.hitbox.modifiers = attack_modifiers
+		light_attack.hitbox.source = self
 
 
 func _input(event: InputEvent) -> void:
@@ -31,6 +38,8 @@ func _physics_process(_delta: float) -> void:
 		facing = direction.normalized()
 	move_and_slide()
 	update_aim(get_global_mouse_position())
+	if light_attack and Input.is_action_just_pressed(&"light_attack"):
+		light_attack.trigger(aim)
 	update_animation()
 
 

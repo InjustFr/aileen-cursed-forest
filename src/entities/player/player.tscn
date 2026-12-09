@@ -2,10 +2,21 @@
 
 [ext_resource type="Script" path="res://src/entities/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://src/entities/components/resource_component.gd" id="2_resource"]
+[ext_resource type="Script" path="res://src/entities/components/melee_attack_component.gd" id="3_melee"]
+[ext_resource type="Script" path="res://src/entities/components/hitbox_component.gd" id="4_hitbox"]
+[ext_resource type="Script" path="res://src/entities/components/attack.gd" id="5_attack"]
 [ext_resource type="Texture2D" uid="uid://ws0lcwrjaaxs" path="res://assets/aileen.png" id="2_aileen"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_swing"]
+size = Vector2(16, 20)
+
+[sub_resource type="Resource" id="Resource_light_attack"]
+script = ExtResource("5_attack")
+damage = 1
+knockback = 40.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_aileen"]
 atlas = ExtResource("2_aileen")
@@ -30,13 +41,14 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana")]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana", "light_attack")]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
 sprite = NodePath("Sprite")
 health = NodePath("Health")
 mana = NodePath("Mana")
+light_attack = NodePath("LightAttack")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 13)
@@ -52,3 +64,26 @@ script = ExtResource("2_resource")
 
 [node name="Mana" type="Node" parent="."]
 script = ExtResource("2_resource")
+
+[node name="LightAttack" type="Node" parent="." node_paths=PackedStringArray("hitbox", "shape")]
+script = ExtResource("3_melee")
+hitbox = NodePath("Hitbox")
+shape = NodePath("Hitbox/CollisionShape2D")
+
+[node name="Hitbox" type="Area2D" parent="LightAttack"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+attack = SubResource("Resource_light_attack")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LightAttack/Hitbox"]
+shape = SubResource("RectangleShape2D_swing")
+
+[node name="MissingArt" type="ColorRect" parent="LightAttack/Hitbox"]
+offset_left = -8.0
+offset_top = -10.0
+offset_right = 8.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(1, 0, 1, 1)
