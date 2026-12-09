@@ -15,7 +15,7 @@ func add_enemy(enemy: Enemy, at: Vector2) -> void:
 	enemy.died.connect(_on_enemy_died, CONNECT_ONE_SHOT)  # a second died does not count twice
 	var parent: Node2D = container if container else self
 	parent.add_child(enemy)
-	# global_position needs the tree; an arena added later moves its children with it
+	# global_position needs the tree; off-tree, `at` is local to the parent
 	if enemy.is_inside_tree():
 		enemy.global_position = at
 	else:

@@ -122,6 +122,16 @@ func test_spawn_before_arena_in_tree() -> void:
 	assert_signal_emit_count(late, "cleared", 1)
 
 
+func test_container_outside_tree_uses_local_position() -> void:
+	var detached: Node2D = autofree(Node2D.new())
+	detached.position = Vector2(100, 100)
+	arena.container = detached
+	var e: Enemy = DYING_ENEMY.new()
+	arena.add_enemy(e, Vector2(5, 7))
+	assert_eq(e.get_parent(), detached)
+	assert_eq(e.position, Vector2(5, 7))
+
+
 func test_empty_wave_spawns_nothing() -> void:
 	assert_eq(Spawner.spawn_wave(null, arena, rng, _at).size(), 0)
 	assert_eq(_spawn(0).size(), 0)
