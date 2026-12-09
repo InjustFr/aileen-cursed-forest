@@ -8,6 +8,7 @@ func test_defaults() -> void:
 	assert_eq(state.health, -1)
 	assert_eq(state.mana, -1)
 	assert_eq(state.runes.size(), 0)
+	assert_true(state.equipment.is_empty())
 	assert_eq(state.rune_inventory.runes.size(), 0)
 
 
@@ -40,3 +41,11 @@ func test_rune_inventory_not_shared() -> void:
 	a.rune_inventory.add(Rune.new())
 	assert_eq(a.rune_inventory.runes.size(), 1)
 	assert_eq(b.rune_inventory.runes.size(), 0)
+
+
+func test_equipment_not_shared() -> void:
+	var a := RunState.new(1)
+	var b := RunState.new(1)
+	a.equipment[&"staff"] = Equipment.new()
+	assert_eq(a.equipment.size(), 1)
+	assert_true(b.equipment.is_empty())
