@@ -6,14 +6,14 @@ on:
   pull_request:
 
 jobs:
-  test:
-    runs-on: codeberg-small
+  gate:
+    runs-on: ubuntu-latest
     env:
       GODOT_VERSION: 4.7.2
       # Pixel Crawler packs are gitignored (licence): asset-dependent tests go pending.
       AILEEN_NO_ASSETS: "1"
     steps:
-      - uses: https://code.forgejo.org/actions/checkout@v4
+      - uses: actions/checkout@v4
       - name: Install Godot
         run: |
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"

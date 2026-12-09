@@ -180,4 +180,4 @@ All of the UI elements will be nature and mysticaly themed in accordance to the 
 
 ## Developpment plan
 
-Codeberg [issues](https://codeberg.org/Injust/aileen-cursed-forest/issues) and [milestones](https://codeberg.org/Injust/aileen-cursed-forest/milestones) (imported from the former kan.bn board)
+GitHub [project board](https://github.com/users/InjustFr/projects/4), [issues](https://github.com/InjustFr/aileen-cursed-forest/issues) and [milestones](https://github.com/InjustFr/aileen-cursed-forest/milestones)
