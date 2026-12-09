@@ -88,6 +88,41 @@ func test_build_attack_runs_modifiers_on_a_copy() -> void:
 	assert_ne(landed, hitbox.attack)
 
 
+func test_build_attack_with_freed_source_still_lands() -> void:
+	var hitbox: HitboxComponent = add_child_autofree(HitboxComponent.new())
+	hitbox.attack = _attack(3)
+	var src: Node2D = Node2D.new()
+	hitbox.source = src
+	src.free()
+	var landed: Attack = hitbox.build_attack()
+	assert_not_null(landed)
+	assert_null(landed.source)
+
+
+func test_overlap_with_freed_source_applies_damage() -> void:
+	var src: Node2D = Node2D.new()
+	var health: ResourceComponent = _overlap_health(PLAYER_HITBOX_BIT, src)
+	src.free()
+	await wait_physics_frames(3)
+	assert_eq(health.current, 6)
+
+
+func test_self_removing_modifier_does_not_skip_next() -> void:
+	var hitbox: HitboxComponent = add_child_autofree(HitboxComponent.new())
+	hitbox.attack = _attack(3)
+	hitbox.modifiers.append(func(a: Attack) -> void:
+		a.damage += 10
+		hitbox.modifiers.remove_at(0))
+	hitbox.modifiers.append(func(a: Attack) -> void: a.damage *= 2)
+	assert_eq(hitbox.build_attack().damage, 26)
+	assert_eq(hitbox.modifiers.size(), 1)
+
+
+func test_build_attack_without_attack_returns_null() -> void:
+	var hitbox: HitboxComponent = add_child_autofree(HitboxComponent.new())
+	assert_null(hitbox.build_attack())
+
+
 func test_receive_applies_damage_and_starts_iframes() -> void:
 	var health: ResourceComponent = _health(10)
 	var hurtbox: HurtboxComponent = _hurtbox(health, 0.5)
@@ -143,7 +178,7 @@ func test_zero_iframe_duration_gives_none() -> void:
 	assert_eq(health.current, 4)
 
 
-func _overlap_health(hurtbox_mask_bit: int) -> ResourceComponent:
+func _overlap_health(hurtbox_mask_bit: int, src: Node2D = null) -> ResourceComponent:
 	var root: Node2D = add_child_autofree(Node2D.new())
 	var health: ResourceComponent = ResourceComponent.new()
 	health.max_value = 10
@@ -153,6 +188,7 @@ func _overlap_health(hurtbox_mask_bit: int) -> ResourceComponent:
 	hurtbox.set_collision_mask_value(hurtbox_mask_bit, true)
 	var hitbox: HitboxComponent = _shaped(HitboxComponent.new()) as HitboxComponent
 	hitbox.attack = _attack(3)
+	hitbox.source = src
 	hitbox.set_collision_layer_value(PLAYER_HITBOX_BIT, true)
 	hitbox.modifiers.append(func(a: Attack) -> void: a.damage += 1)
 	root.add_child(hurtbox)
