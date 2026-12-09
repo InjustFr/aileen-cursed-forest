@@ -110,6 +110,19 @@ func test_spawn_without_container_uses_arena() -> void:
 	assert_eq(e[0].get_parent(), bare)
 
 
+func test_spawn_before_arena_in_tree() -> void:
+	var late: Arena = Arena.new()
+	watch_signals(late)
+	var e: Array[Enemy] = Spawner.spawn_wave(_wave([_dying_scene()], [1.0], 2), late, rng, _at)
+	assert_eq(e.size(), 2)
+	assert_eq(e[1].get_parent(), late)
+	add_child_autofree(late)
+	assert_eq(e[1].global_position, _at(1))
+	_kill(e[0])
+	_kill(e[1])
+	assert_signal_emit_count(late, "cleared", 1)
+
+
 func test_empty_wave_spawns_nothing() -> void:
 	assert_eq(Spawner.spawn_wave(null, arena, rng, _at).size(), 0)
 	assert_eq(_spawn(0).size(), 0)
@@ -127,6 +140,13 @@ func test_non_enemy_scene_skipped() -> void:
 	assert_push_warning_count(1)
 	assert_eq(container.get_child_count(), 0)
 	assert_no_new_orphans()
+
+
+func test_broken_scene_skipped() -> void:
+	var wave: SpawnWave = _wave([PackedScene.new()], [1.0], 1)
+	assert_eq(Spawner.spawn_wave(wave, arena, rng, _at).size(), 0)
+	assert_push_warning_count(1)
+	assert_eq(container.get_child_count(), 0)
 
 
 func test_cleared_once_when_last_enemy_dies() -> void:

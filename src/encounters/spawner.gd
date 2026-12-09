@@ -12,11 +12,15 @@ static func spawn_wave(wave: SpawnWave, arena: Arena, rng: RandomNumberGenerator
 		var scene: PackedScene = wave.pick(rng)
 		if scene == null:
 			break
+		if not scene.can_instantiate():  # instantiate() on an empty scene logs an engine error
+			push_warning("SpawnWave scene cannot be instantiated, skipped: %s" % scene.resource_path)
+			continue
 		var node: Node = scene.instantiate()
 		var enemy: Enemy = node as Enemy
 		if enemy == null:
 			push_warning("SpawnWave scene is not an Enemy, skipped: %s" % scene.resource_path)
-			node.free()
+			if node:
+				node.free()
 			continue
 		var at: Vector2 = position_for.call(i)
 		arena.add_enemy(enemy, at)
