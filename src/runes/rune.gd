@@ -18,8 +18,8 @@ func equip(player: Player) -> bool:
 	if player == null or is_instance_valid(_player):
 		return false
 	_player = player
-	if effect:
-		_equipped_effect = effect.duplicate() as RuneEffect
+	_equipped_effect = effect.duplicate() as RuneEffect if effect else null
+	if _equipped_effect:
 		_equipped_effect.on_equip(player)
 	return true
 

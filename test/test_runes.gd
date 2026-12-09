@@ -32,7 +32,24 @@ class Listener extends RuneEffect:
 		player.health.changed.disconnect(_callback)
 
 
+## Builds a fresh modifier on every equip (state stored at equip time, like real effects) that
+## adds a distinct number, so the test can tell whose modifier is left on the player.
+class NumberedBonus extends RuneEffect:
+	static var count: int = 0
+	var _modifier: Callable
+
+	func on_equip(player: Player) -> void:
+		count += 1
+		var number: int = count
+		_modifier = func(attack: Attack) -> void: attack.damage += number
+		player.attack_modifiers.append(_modifier)
+
+	func on_unequip(player: Player) -> void:
+		player.attack_modifiers.erase(_modifier)
+
+
 func before_each() -> void:
+	NumberedBonus.count = 0
 	DoubleDamage.equips = 0
 	DoubleDamage.unequips = 0
 	DoubleDamage.last_player = null
@@ -115,17 +132,29 @@ func test_reassigned_effect_is_still_unequipped() -> void:
 
 func test_runes_sharing_one_effect_keep_their_own_state() -> void:
 	var player: Player = _player()
-	var shared: DoubleDamage = _double(2)
+	var shared: NumberedBonus = NumberedBonus.new()
 	var a: Rune = _rune(shared)
 	var b: Rune = _rune(shared)
 	a.equip(player)
 	b.equip(player)
-	assert_eq(player.attack_modifiers.size(), 2)
+	assert_eq(_damage_built_by(player, 10), 13, "A adds 1, B adds 2")
 	a.unequip()
 	assert_eq(player.attack_modifiers.size(), 1)
-	assert_eq(_damage_built_by(player, 3), 6)
+	assert_eq(_damage_built_by(player, 10), 12, "only B's +2 remains")
 	b.unequip()
 	assert_eq(player.attack_modifiers.size(), 0)
+
+
+func test_effect_cleared_then_new_player_does_not_call_stale_copy() -> void:
+	var old_player: Player = _player()
+	var rune: Rune = _rune(Listener.new())
+	rune.equip(old_player)
+	old_player.free()
+	rune.effect = null
+	var new_player: Player = _player()
+	assert_true(rune.equip(new_player))
+	assert_true(rune.unequip())
+	assert_eq(new_player.health.changed.get_connections().size(), 0)
 
 
 func test_double_equip_and_double_unequip() -> void:
