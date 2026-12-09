@@ -5,29 +5,9 @@
 [ext_resource type="Script" path="res://src/entities/components/hurtbox_component.gd" id="3_hurtbox"]
 [ext_resource type="Script" path="res://src/entities/components/melee_attack_component.gd" id="4_melee"]
 [ext_resource type="Script" path="res://src/entities/components/hitbox_component.gd" id="5_hitbox"]
-[ext_resource type="Script" path="res://src/entities/components/attack.gd" id="6_attack"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
-size = Vector2(12, 24)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_swing"]
-size = Vector2(16, 20)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_heavy_swing"]
-size = Vector2(24, 24)
-
-[sub_resource type="Resource" id="Resource_light_attack"]
-script = ExtResource("6_attack")
-damage = 1
-knockback = 40.0
-
-[sub_resource type="Resource" id="Resource_heavy_attack"]
-script = ExtResource("6_attack")
-damage = 3
-knockback = 120.0
 
 [node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana", "hurtbox", "hurtbox_shape", "light_attack", "heavy_attack")]
 collision_layer = 2
@@ -61,7 +41,6 @@ health = NodePath("../Health")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
 position = Vector2(0, 3)
-shape = SubResource("RectangleShape2D_hurt")
 
 [node name="LightAttack" type="Node" parent="." node_paths=PackedStringArray("hitbox", "shape")]
 script = ExtResource("4_melee")
@@ -73,10 +52,8 @@ collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("5_hitbox")
-attack = SubResource("Resource_light_attack")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
-shape = SubResource("RectangleShape2D_swing")
 
 [node name="MissingArt" type="ColorRect" parent="Hitbox"]
 offset_left = -8.0
@@ -90,20 +67,14 @@ color = Color(1, 0, 1, 1)
 script = ExtResource("4_melee")
 hitbox = NodePath("../HeavyHitbox")
 shape = NodePath("../HeavyHitbox/CollisionShape2D")
-offset = 18.0
-windup_time = 0.3
-active_time = 0.15
-recovery_time = 0.45
 
 [node name="HeavyHitbox" type="Area2D" parent="."]
 collision_layer = 8
 collision_mask = 0
 monitoring = false
 script = ExtResource("5_hitbox")
-attack = SubResource("Resource_heavy_attack")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HeavyHitbox"]
-shape = SubResource("RectangleShape2D_heavy_swing")
 
 [node name="MissingArt" type="ColorRect" parent="HeavyHitbox"]
 offset_left = -12.0

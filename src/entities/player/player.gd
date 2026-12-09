@@ -181,12 +181,6 @@ func _apply_attack(melee: MeleeAttackComponent, data: FormAttack) -> void:
 	melee.active_time = data.active_time
 	melee.recovery_time = data.recovery_time
 	melee.shape.shape = _rect(data.shape_size)
-	var art: Control = melee.hitbox.get_node_or_null("MissingArt") as Control
-	if art:
-		art.offset_left = -data.shape_size.x / 2.0
-		art.offset_right = data.shape_size.x / 2.0
-		art.offset_top = -data.shape_size.y / 2.0
-		art.offset_bottom = data.shape_size.y / 2.0
 	if data.attack:
 		melee.hitbox.attack = data.attack.duplicate() as Attack
 
