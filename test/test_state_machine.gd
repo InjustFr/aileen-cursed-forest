@@ -4,21 +4,21 @@ extends GutTest
 enum S { A, B, C }
 
 var fsm: StateMachine
-var log: Array[String] = []
+var calls: Array[String] = []
 var last_delta: float = -1.0
 
 
 func before_each() -> void:
 	fsm = StateMachine.new()
-	log.clear()
+	calls.clear()
 	last_delta = -1.0
 
 
 func _add(id: int, label: String) -> void:
 	fsm.add_state(id,
-		func(delta: float) -> void: last_delta = delta; log.append("update " + label),
-		func() -> void: log.append("enter " + label),
-		func() -> void: log.append("exit " + label))
+		func(delta: float) -> void: last_delta = delta; calls.append("update " + label),
+		func() -> void: calls.append("enter " + label),
+		func() -> void: calls.append("exit " + label))
 
 
 func _start() -> void:
@@ -26,7 +26,7 @@ func _start() -> void:
 	_add(S.B, "B")
 	_add(S.C, "C")
 	fsm.set_initial_state(S.A)
-	log.clear()
+	calls.clear()
 
 
 func test_is_ref_counted() -> void:
@@ -37,30 +37,30 @@ func test_no_state_before_initial() -> void:
 	_add(S.A, "A")
 	assert_eq(fsm.current_state, -1)
 	fsm.update(0.016)
-	assert_eq(log, [] as Array[String])
+	assert_eq(calls, [] as Array[String])
 
 
 func test_initial_state_is_synchronous() -> void:
 	_add(S.A, "A")
 	fsm.set_initial_state(S.A)
-	assert_eq(log, ["enter A"] as Array[String])
+	assert_eq(calls, ["enter A"] as Array[String])
 	assert_eq(fsm.current_state, S.A)
 
 
 func test_update_calls_current_only_with_delta() -> void:
 	_start()
 	fsm.update(0.25)
-	assert_eq(log, ["update A"] as Array[String])
+	assert_eq(calls, ["update A"] as Array[String])
 	assert_eq(last_delta, 0.25)
 
 
 func test_change_state_is_deferred() -> void:
 	_start()
 	fsm.change_state(S.B)
-	assert_eq(log, [] as Array[String])
+	assert_eq(calls, [] as Array[String])
 	assert_eq(fsm.current_state, S.A)
 	await wait_process_frames(1)
-	assert_eq(log, ["exit A", "enter B"] as Array[String])
+	assert_eq(calls, ["exit A", "enter B"] as Array[String])
 	assert_eq(fsm.current_state, S.B)
 
 
@@ -69,7 +69,7 @@ func test_last_change_wins() -> void:
 	fsm.change_state(S.B)
 	fsm.change_state(S.C)
 	await wait_process_frames(1)
-	assert_eq(log, ["exit A", "enter C"] as Array[String])
+	assert_eq(calls, ["exit A", "enter C"] as Array[String])
 	assert_eq(fsm.current_state, S.C)
 
 
@@ -77,20 +77,20 @@ func test_change_to_current_state_restarts_it() -> void:
 	_start()
 	fsm.change_state(S.A)
 	await wait_process_frames(1)
-	assert_eq(log, ["exit A", "enter A"] as Array[String])
+	assert_eq(calls, ["exit A", "enter A"] as Array[String])
 
 
 func test_change_state_from_enter_does_not_reenter() -> void:
-	fsm.add_state(S.A, Callable(), Callable(), func() -> void: log.append("exit A"))
+	fsm.add_state(S.A, Callable(), Callable(), func() -> void: calls.append("exit A"))
 	fsm.add_state(S.B, Callable(),
-		func() -> void: log.append("enter B"); fsm.change_state(S.C); log.append("enter B done"),
-		func() -> void: log.append("exit B"))
+		func() -> void: calls.append("enter B"); fsm.change_state(S.C); calls.append("enter B done"),
+		func() -> void: calls.append("exit B"))
 	_add(S.C, "C")
 	fsm.set_initial_state(S.A)
-	log.clear()
+	calls.clear()
 	fsm.change_state(S.B)
 	await wait_process_frames(2)
-	assert_eq(log, ["exit A", "enter B", "enter B done", "exit B", "enter C"] as Array[String])
+	assert_eq(calls, ["exit A", "enter B", "enter B done", "exit B", "enter C"] as Array[String])
 	assert_eq(fsm.current_state, S.C)
 
 
@@ -110,15 +110,15 @@ func test_unknown_state_is_an_error_and_ignored() -> void:
 	assert_push_error("unknown state 99")
 	await wait_process_frames(1)
 	assert_eq(fsm.current_state, S.A)
-	assert_eq(log, [] as Array[String])
+	assert_eq(calls, [] as Array[String])
 
 
 func test_duplicate_add_keeps_first() -> void:
 	_start()
-	fsm.add_state(S.A, func(_d: float) -> void: log.append("second"))
+	fsm.add_state(S.A, func(_d: float) -> void: calls.append("second"))
 	assert_push_error("already added")
 	fsm.update(0.016)
-	assert_eq(log, ["update A"] as Array[String])
+	assert_eq(calls, ["update A"] as Array[String])
 
 
 func test_initial_state_drops_pending_change() -> void:
@@ -127,7 +127,7 @@ func test_initial_state_drops_pending_change() -> void:
 	fsm.set_initial_state(S.C)
 	await wait_process_frames(1)
 	assert_eq(fsm.current_state, S.C)
-	assert_eq(log, ["exit A", "enter C"] as Array[String])
+	assert_eq(calls, ["exit A", "enter C"] as Array[String])
 
 
 func test_freed_owner_callables_are_skipped() -> void:

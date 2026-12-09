@@ -21,6 +21,6 @@ func _init() -> void:
 	visible = false
 
 
-func _on_changed(value: int, maximum: int) -> void:
+func _on_changed(current: int, maximum: int) -> void:
 	max_value = maximum
-	self.value = value
+	value = current

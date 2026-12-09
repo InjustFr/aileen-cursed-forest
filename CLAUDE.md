@@ -103,7 +103,7 @@ From the GDD. Keyboard: WASD (physical keys, so ZQSD on AZERTY) `move_*`, left m
 
 ## Conventions
 
-- Static typing everywhere; `project.godot` warns on untyped declarations and unsafe property/method access and call arguments. `:=` is fine when the type is inferred from a typed expression.
+- Static typing everywhere; `project.godot` warns on untyped declarations and unsafe property/method access and call arguments. Every other GDScript warning (shadowing, unused, …) is an error (level 2 in `project.godot`; Godot has no working global treat-as-error here), so `make test` fails on it: `test/test_scripts_compile.gd` loads every script of `src/` and `test/`. Headless runs print no warnings, so lowering a level hides it from the gate. `:=` is fine when the type is inferred from a typed expression.
 - One `class_name` per script, snake_case file name matching it. Components end in `Component`.
 - Commits: conventional, `feat|fix|refactor|chore|doc(scope): …`. Scopes: core, player, enemies, combat, map, overworld, runes, ui, proto, design.
 - Remote is GitHub (`InjustFr/aileen-cursed-forest`, **public**): use `gh`. The old Codeberg repo is archived. `main` only takes PRs (ruleset: squash only, `gate` check required); the PR title becomes the commit, so write it as a conventional commit.
