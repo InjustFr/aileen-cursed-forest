@@ -29,6 +29,7 @@ func test_pixel_art_display() -> void:
 	assert_eq(ProjectSettings.get_setting("display/window/stretch/mode"), "viewport")
 	assert_eq(ProjectSettings.get_setting("display/window/stretch/scale_mode"), "integer")
 	assert_eq(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter"), 0, "nearest filter")
+	assert_eq(ProjectSettings.get_setting("rendering/2d/snap/snap_2d_transforms_to_pixel"), true, "pixel snap")
 
 
 func test_every_action_has_keyboard_or_mouse_and_pad() -> void:
