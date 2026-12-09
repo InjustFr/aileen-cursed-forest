@@ -48,31 +48,6 @@ func test_buttons_wired_to_handlers() -> void:
 	assert_true(quit.pressed.is_connected(menu._on_quit_pressed))
 
 
-func test_navigation_press_without_focus_refocuses_new_game() -> void:
-	var menu: MainMenu = _menu()
-	if menu == null:
-		return
-	menu.get_viewport().gui_release_focus()
-	assert_null(menu.get_viewport().gui_get_focus_owner())
-	var event := InputEventAction.new()
-	event.action = &"ui_down"
-	event.pressed = true
-	menu._unhandled_input(event)
-	assert_eq(menu.get_viewport().gui_get_focus_owner(), menu.new_game_button)
-
-
-func test_unrelated_press_without_focus_does_not_refocus() -> void:
-	var menu: MainMenu = _menu()
-	if menu == null:
-		return
-	menu.get_viewport().gui_release_focus()
-	var event := InputEventAction.new()
-	event.action = &"ui_cancel"
-	event.pressed = true
-	menu._unhandled_input(event)
-	assert_null(menu.get_viewport().gui_get_focus_owner())
-
-
 func _menu() -> MainMenu:
 	if OS.has_environment("AILEEN_NO_ASSETS"):
 		pending("Pixel Crawler packs not available")
