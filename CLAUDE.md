@@ -46,6 +46,7 @@ src/entities/
   player/            Aileen, player-only components, forms/ (Form resources: human, bear, wolf, lynx)
   enemies/           enemy.gd base + one folder per enemy
   summons/           companion beasts
+  projectiles/       projectile.tscn/gd: enemy shot (Node2D + enemy HitboxComponent), `launch(container, at, toward, source)`
 src/encounters/      Encounter / SpawnWave resources, arena scenes, spawner
 src/map/             arenas' tilesets and rooms (current prototype lives here)
 src/overworld/       hex map generation + view
