@@ -1,11 +1,17 @@
 class_name Player
 extends Entity
 
+enum DashDirection { MOVEMENT, AIM }
+
 @export var speed: float = 80.0
 @export var health: ResourceComponent
 @export var mana: ResourceComponent
 @export var hurtbox: HurtboxComponent
 @export var light_attack: MeleeAttackComponent
+@export var dash_distance: float = 48.0
+@export var dash_duration: float = 0.15
+@export var dash_cooldown: float = 0.4
+@export var dash_direction: DashDirection = DashDirection.MOVEMENT
 @export var heavy_attack: MeleeAttackComponent
 @export var knockback_duration: float = 0.15
 @export var hit_flash_color: Color = Color(1, 0.25, 0.25)
@@ -14,6 +20,7 @@ extends Entity
 @export var pad_switch_threshold: float = 0.5
 
 signal runes_changed
+signal dashed(direction: Vector2)
 
 var aim: Vector2 = Vector2.DOWN
 var using_pad: bool = false
@@ -24,6 +31,10 @@ var _knockback: Vector2 = Vector2.ZERO
 var _knockback_decay: float = 0.0
 var _flash_timer: Timer
 var _lethal_hit: bool = false
+var _dashing: bool = false
+var _dash_velocity: Vector2 = Vector2.ZERO
+var _dash_timer: Timer
+var _dash_cooldown_timer: Timer
 
 
 func _ready() -> void:
@@ -31,6 +42,9 @@ func _ready() -> void:
 	_flash_timer.one_shot = true
 	_flash_timer.timeout.connect(_on_flash_timeout)
 	add_child(_flash_timer)
+	_dash_timer = _make_dash_timer()
+	_dash_timer.timeout.connect(_on_dash_timeout)
+	_dash_cooldown_timer = _make_dash_timer()
 	if health:
 		health.depleted.connect(_on_depleted)
 	if hurtbox:
@@ -57,7 +71,11 @@ func _input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
-	if _knockback != Vector2.ZERO:
+	if Input.is_action_just_pressed(&"dash"):
+		_try_dash()
+	if _dashing:
+		velocity = _dash_velocity * clampf(_dash_timer.time_left / delta, 0.0, 1.0)
+	elif _knockback != Vector2.ZERO:
 		var before: Vector2 = _knockback
 		_knockback = _knockback.move_toward(Vector2.ZERO, _knockback_decay * delta)
 		velocity = (before + _knockback) / 2.0
@@ -74,6 +92,39 @@ func _physics_process(delta: float) -> void:
 		elif Input.is_action_just_pressed(&"heavy_attack"):
 			heavy_attack.trigger(aim)
 	update_animation()
+
+
+func _make_dash_timer() -> Timer:
+	var timer: Timer = Timer.new()
+	timer.one_shot = true
+	timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	add_child(timer)
+	return timer
+
+
+func _try_dash() -> void:
+	if _dashing or not _dash_cooldown_timer.is_stopped() or _knockback != Vector2.ZERO:
+		return
+	if dash_distance <= 0.0 or dash_duration <= 0.0:
+		return
+	var direction: Vector2 = aim
+	if dash_direction == DashDirection.MOVEMENT:
+		direction = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").normalized()
+		if direction == Vector2.ZERO:
+			direction = facing
+	facing = direction
+	_dash_velocity = direction * dash_distance / dash_duration
+	_dashing = true
+	_dash_timer.start(dash_duration)
+	if hurtbox:
+		hurtbox.start_invulnerability(dash_duration)
+	dashed.emit(direction)
+
+
+func _on_dash_timeout() -> void:
+	_dashing = false
+	if dash_cooldown > 0.0:
+		_dash_cooldown_timer.start(dash_cooldown)
 
 
 func update_aim(cursor: Vector2) -> void:
@@ -109,6 +160,8 @@ func _on_depleted() -> void:
 	set_deferred("_lethal_hit", false)
 	velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO
+	_dashing = false
+	_dash_timer.stop()
 	if light_attack:
 		light_attack.cancel()
 	if heavy_attack:
