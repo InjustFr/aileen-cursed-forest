@@ -170,3 +170,13 @@ func test_no_shared_resource_mutated() -> void:
 	assert_eq(player.human_form.light.attack.damage, 1)
 	assert_eq((load("res://src/entities/player/forms/human.tres") as Form).speed, 80.0)
 
+
+
+func test_form_time_left_follows_timer() -> void:
+	assert_eq(player.form_time_left, 0.0)
+	player.transform(_form(0.5))
+	assert_almost_eq(player.form_time_left, 0.5, 0.05)
+	await wait_seconds(0.2)
+	assert_lt(player.form_time_left, 0.4)
+	player.revert()
+	assert_eq(player.form_time_left, 0.0)
