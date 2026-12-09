@@ -24,11 +24,11 @@ var _pending: int = -1
 var _has_pending: bool = false
 
 
-func add_state(id: int, update: Callable, enter := Callable(), exit := Callable()) -> void:
+func add_state(id: int, on_update: Callable, on_enter := Callable(), on_exit := Callable()) -> void:
 	if _states.has(id):
 		push_error("StateMachine: state %d already added, keeping the first registration" % id)
 		return
-	_states[id] = State.new(update, enter, exit)
+	_states[id] = State.new(on_update, on_enter, on_exit)
 
 
 func set_initial_state(id: int) -> void:
