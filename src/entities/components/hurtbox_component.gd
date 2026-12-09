@@ -28,19 +28,22 @@ func start_invulnerability(duration: float) -> void:
 		_iframe_timer.start(duration)
 
 
-func receive(attack: Attack) -> void:
+## Returns true when the damage was applied, false when blocked by invulnerability.
+func receive(attack: Attack) -> bool:
 	if invulnerable:
-		return
+		return false
 	if health:
 		health.current -= maxi(attack.damage, 0)
 	start_invulnerability(iframe_duration)
 	hurt.emit(attack)
+	return true
 
 
 func _on_area_entered(area: Area2D) -> void:
 	var hitbox: HitboxComponent = area as HitboxComponent
 	if hitbox and hitbox.attack:
-		receive(hitbox.build_attack())
+		if receive(hitbox.build_attack()):
+			hitbox.landed.emit(self)
 
 
 func _on_iframe_timeout() -> void:
