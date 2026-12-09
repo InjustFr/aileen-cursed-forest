@@ -1,6 +1,5 @@
 class_name ResourceBar
 extends ProgressBar
-## Shows current/max_value of a ResourceComponent (health, mana). Hidden while unbound.
 
 @export var resource: ResourceComponent:
 	set(value):

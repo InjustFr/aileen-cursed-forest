@@ -1,7 +1,4 @@
 extends GutTest
-## The prototype room must instantiate with its tiles. Fails when the gitignored
-## Pixel Crawler packs are missing locally (see CLAUDE.md, "Assets and licence").
-## CI has no packs (licence forbids committing them) and sets AILEEN_NO_ASSETS to skip.
 
 const ROOM_PATH: String = "res://src/map/room.tscn"
 

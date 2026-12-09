@@ -1,5 +1,4 @@
 extends Enemy
-## Test-only enemy that dies: emits died and frees itself when its health depletes (TargetDummy never dies).
 
 
 func _ready() -> void:

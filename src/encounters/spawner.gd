@@ -1,9 +1,7 @@
 class_name Spawner
 extends RefCounted
-## Instantiates one wave into an arena. No layout or timing (#33): the caller gives positions.
 
 
-## `position_for` is func(index: int) -> Vector2 (global). Returns the enemies spawned.
 static func spawn_wave(wave: SpawnWave, arena: Arena, rng: RandomNumberGenerator, position_for: Callable) -> Array[Enemy]:
 	var spawned: Array[Enemy] = []
 	if wave == null:

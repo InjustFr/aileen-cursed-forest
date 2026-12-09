@@ -1,11 +1,10 @@
 class_name ResourceComponent
 extends Node
-## Generic current/max value (health, mana). Clamps before emitting; depleted fires once per drop to 0.
 
 signal changed(value: int, maximum: int)
 signal depleted
 
-@export var max_value: int = 10  # placeholder
+@export var max_value: int = 10
 
 var current: int = 0:
 	set(value):

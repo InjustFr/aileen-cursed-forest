@@ -1,5 +1,4 @@
 extends GutTest
-## Player movement driven by move_* actions.
 
 const ACTIONS: Array[StringName] = [&"move_up", &"move_down", &"move_left", &"move_right"]
 

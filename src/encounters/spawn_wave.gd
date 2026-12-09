@@ -1,13 +1,10 @@
 class_name SpawnWave
 extends Resource
-## One wave: weighted enemy scenes and how many to spawn. When and where it spawns is #33.
 
-## Enemy scene -> weight. Null scenes and weights <= 0 are never picked.
 @export var enemies: Dictionary[PackedScene, float] = {}
-@export var count: int = 1  # placeholder
+@export var count: int = 1
 
 
-## Weighted pick through `rng` (seed it for repeatable waves). Null when nothing is pickable.
 func pick(rng: RandomNumberGenerator) -> PackedScene:
 	var scenes: Array[PackedScene] = []
 	var weights: PackedFloat32Array = []

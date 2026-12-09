@@ -1,5 +1,4 @@
 extends GutTest
-## Aileen shows the same static aileen.png pose in every state, flipped with facing.
 
 const ACTIONS: Array[StringName] = [&"move_up", &"move_down", &"move_left", &"move_right"]
 

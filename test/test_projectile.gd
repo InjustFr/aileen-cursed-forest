@@ -1,8 +1,6 @@
 extends GutTest
-## Projectile scene and behaviour. Real Area2D overlaps, no assets needed.
 
 const SCENE: PackedScene = preload("res://src/entities/projectiles/projectile.tscn")
-# Physics layer bits, see project.godot layer names (guarded by test_project_config.gd).
 const WORLD_BIT: int = 1
 const PLAYER_HITBOX_BIT: int = 4
 const ENEMY_HITBOX_BIT: int = 5

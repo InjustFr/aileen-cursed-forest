@@ -1,15 +1,13 @@
 class_name Projectile
 extends Node2D
-## Enemy shot: flies straight, hurts through its HitboxComponent, freed on a landed hit, a wall or after `lifetime`.
 
-@export var speed: float = 120.0  # placeholder, px/s; keep below ~900 or a 16 px wall can be skipped
-@export var lifetime: float = 5.0  # placeholder, s; leak guard, not a range mechanic
+@export var speed: float = 120.0  # keep below ~900 px/s or a 16 px wall can be skipped
+@export var lifetime: float = 5.0
 @export var hitbox: HitboxComponent
 
 var direction: Vector2 = Vector2.ZERO
 
 
-## Adds the projectile under `container` (never the shooter's parent) at global `at`, flying toward `toward`.
 func launch(container: Node, at: Vector2, toward: Vector2, source: Node2D) -> void:
 	direction = toward.normalized()
 	rotation = toward.angle()

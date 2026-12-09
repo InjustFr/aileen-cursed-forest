@@ -1,7 +1,5 @@
 class_name StateMachine
 extends RefCounted
-## Tiny Callable state machine keyed by the owner's enum values (ints).
-## change_state is deferred and the last call of a frame wins; set_initial_state is immediate.
 
 class State:
 	var update: Callable

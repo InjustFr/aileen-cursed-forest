@@ -1,5 +1,4 @@
 extends GutTest
-## Player.aim: mouse position in keyboard mode, right stick in pad mode.
 
 const ACTIONS: Array[StringName] = [
 	&"move_up", &"move_down", &"move_left", &"move_right",
