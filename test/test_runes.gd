@@ -139,3 +139,39 @@ func test_stat_modifiers_round_trip() -> void:
 	assert_true(rune.stat_modifiers.is_empty())
 	rune.stat_modifiers[&"speed"] = 10.0
 	assert_eq(rune.stat_modifiers[&"speed"], 10.0)
+
+
+func test_equip_and_unequip_track_runes_and_emit_once() -> void:
+	var player: Player = _player()
+	watch_signals(player)
+	var a: Rune = _rune(null)
+	var b: Rune = _rune(null)
+	a.equip(player)
+	assert_eq(player.runes, [a] as Array[Rune])
+	assert_signal_emit_count(player, "runes_changed", 1)
+	b.equip(player)
+	assert_signal_emit_count(player, "runes_changed", 2)
+	a.unequip()
+	assert_eq(player.runes, [b] as Array[Rune])
+	assert_signal_emit_count(player, "runes_changed", 3)
+
+
+func test_refused_equip_and_no_op_unequip_change_nothing() -> void:
+	var player: Player = _player()
+	var rune: Rune = _rune(null)
+	watch_signals(player)
+	rune.equip(null)
+	assert_false(rune.unequip())
+	assert_signal_emit_count(player, "runes_changed", 0)
+	rune.equip(player)
+	rune.equip(player)
+	rune.unequip()
+	rune.unequip()
+	assert_true(player.runes.is_empty())
+	assert_signal_emit_count(player, "runes_changed", 2)
+	var other: Player = _player()
+	watch_signals(other)
+	rune.equip(other)
+	other.free()
+	assert_false(rune.unequip())
+	assert_push_error_count(0)

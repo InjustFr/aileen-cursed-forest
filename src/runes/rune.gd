@@ -6,6 +6,8 @@ extends Resource
 ## Stat name -> flat amount added to that stat. Data only, nothing reads it yet.
 @export var stat_modifiers: Dictionary[StringName, float] = {}
 @export var effect: RuneEffect
+## HUD cell art. Null until rune art exists: the HUD then draws a MissingArt square.
+@export var icon: Texture2D
 
 ## Player this rune is equipped on. Can dangle after a run restart (load() returns the cached Resource).
 var _player: Player
@@ -18,6 +20,8 @@ func equip(player: Player) -> bool:
 	_player = player
 	if effect:
 		effect.on_equip(player)
+	player.runes.append(self)
+	player.runes_changed.emit()
 	return true
 
 
@@ -30,4 +34,6 @@ func unequip() -> bool:
 		return false
 	if effect:
 		effect.on_unequip(player)
+	player.runes.erase(self)
+	player.runes_changed.emit()
 	return true
