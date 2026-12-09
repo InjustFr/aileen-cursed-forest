@@ -23,6 +23,16 @@ This game is the successor of two Louis prototypes. Reuse their ideas, not their
 - `assets/Pixel_Crawler/` (Anokolisa packs: Free Pack, Fairy Forest, Cave, …) is **gitignored on purpose**: the licence forbids redistributing the assets. `src/map/room_tileset.tres` depends on `Pixel Crawler - Fairy Forest 1.7/Assets/Tiles.png` and `Tree.png`, so a fresh clone needs the packs copied in locally.
 - `assets/aileen.png` (128×64, 32 px cells) is the Aileen character sheet, outside the Pixel Crawler folder, so it is not ignored: commit it with its `.import`.
 
+## Who decides what
+
+Louis designs, Claude implements. Art is slower to make than code, so features never wait on it.
+
+- **Never generate assets**: no drawn, edited, procedural or AI-made images, tiles, icons, fonts, sounds or music. Only pick files already in `assets/` (Pixel Crawler packs, or Louis's art such as `aileen.png`).
+- **Art never blocks a feature.** Nothing fits → a magenta rectangle (missing-texture style) the size of the thing, in a node named `MissingArt`, so `grep -r MissingArt src` lists every spot to replace. A static image but no animation → use the static image for every state. UI uses Godot's default theme until art exists. Reference each piece of art from one place (its scene or its Resource) so swapping it is a file change, not code.
+- **Never invent gameplay mechanics**: what an attack, enemy, form, summon, rune or item does, how it triggers and what it costs comes only from the GDD or the ticket. Missing → stop, ask Louis, label the ticket `needs design`.
+- **Tuning numbers** (speed, damage, HP, cooldown…) not given → `@export` or Resource field with a placeholder value; list them in the PR so Louis tunes them.
+- Tickets carry no spec until Louis writes the design into them.
+
 ## Target layout
 
 Feature folders under `src/`, scene next to its script, data `.tres` next to the feature that defines its Resource class:
@@ -93,7 +103,7 @@ From the GDD. Keyboard: WASD (physical keys, so ZQSD on AZERTY) `move_*`, left m
 - Commits: conventional, `feat|fix|refactor|chore|doc(scope): …`. Scopes: core, player, enemies, combat, map, overworld, runes, ui, proto, design.
 - Remote is Codeberg (`codeberg.org/Injust/aileen-cursed-forest`, **public**), so no `gh`: use `tea` (login `codeberg`, default) for PRs, issues and releases, and `tea api` for the rest.
 - CI: `.forgejo/workflows/ci.yml` (Forgejo Actions, `codeberg-small` runner) downloads Godot, checks its SHA-512 and runs `make test` with `AILEEN_NO_ASSETS=1`. The Pixel Crawler packs are never in CI, so any test that needs them must `pending()` under that variable. Codeberg project boards have no API: they are not used.
-- Tickets: Codeberg issues, read and moved through Kelta (source `aileen`: open/closed only; label `blocked` marks blocked work; `priority: high|medium|low` ranks; `bug` for bugs). Milestones are versions (`0.1.0 - Prototype`, `0.2.0`). An epic is an issue labelled `epic` + `blocked` (so board runs skip it) whose body checklists its child issues; each child says `Part of #<epic>`. `/kelta-board-run` and the `ticket-pass` workflow know this project as `aileen`: gate `make qa`, PR + CI + squash-merge through `tea api`, no deploy step.
+- Tickets: Codeberg issues, read and moved through Kelta (source `aileen`: open/closed only; label `blocked` marks blocked work; `priority: high|medium|low` ranks; `bug` for bugs; `needs design` + `blocked` = waiting for Louis's design: he writes it into the body and removes both labels). Milestones are versions (`0.1.0 - Prototype` … `1.0.0 - Release`). An epic is an issue labelled `epic` + `blocked` (so board runs skip it) whose body checklists its child issues; each child says `Part of #<epic>`. `/kelta-board-run` and the `ticket-pass` workflow know this project as `aileen`: gate `make qa`, PR + CI + squash-merge through `tea api`, no deploy step.
 
 ## Lineage pitfalls (do not reproduce)
 
