@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/settings/settings_menu.gd" id="1_settings"]
+
+[node name="SettingsMenu" type="Control" node_paths=PackedStringArray("master_slider", "master_value", "music_slider", "music_value", "sfx_slider", "sfx_value")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+master_slider = NodePath("CenterContainer/VBoxContainer/Volumes/MasterSlider")
+master_value = NodePath("CenterContainer/VBoxContainer/Volumes/MasterValue")
+music_slider = NodePath("CenterContainer/VBoxContainer/Volumes/MusicSlider")
+music_value = NodePath("CenterContainer/VBoxContainer/Volumes/MusicValue")
+sfx_slider = NodePath("CenterContainer/VBoxContainer/Volumes/SfxSlider")
+sfx_value = NodePath("CenterContainer/VBoxContainer/Volumes/SfxValue")
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Volumes" type="GridContainer" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+columns = 3
+
+[node name="MasterLabel" type="Label" parent="CenterContainer/VBoxContainer/Volumes"]
+layout_mode = 2
+text = "Master"
+
+[node name="MasterSlider" type="HSlider" parent="CenterContainer/VBoxContainer/Volumes"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+accessibility_name = "Master"
+
+[node name="MasterValue" type="Label" parent="CenterContainer/VBoxContainer/Volumes"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicLabel" type="Label" parent="CenterContainer/VBoxContainer/Volumes"]
+layout_mode = 2
+text = "Music"
+
+[node name="MusicSlider" type="HSlider" parent="CenterContainer/VBoxContainer/Volumes"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+accessibility_name = "Music"
+
+[node name="MusicValue" type="Label" parent="CenterContainer/VBoxContainer/Volumes"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SfxLabel" type="Label" parent="CenterContainer/VBoxContainer/Volumes"]
+layout_mode = 2
+text = "Sound effects"
+
+[node name="SfxSlider" type="HSlider" parent="CenterContainer/VBoxContainer/Volumes"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+accessibility_name = "Sound effects"
+
+[node name="SfxValue" type="Label" parent="CenterContainer/VBoxContainer/Volumes"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="Back" type="Button" parent="CenterContainer/VBoxContainer"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"
+
+[connection signal="pressed" from="CenterContainer/VBoxContainer/Back" to="." method="_on_back_pressed"]

@@ -17,11 +17,32 @@ const LAYERS: Dictionary[int, String] = {
 
 func test_main_scene_loads() -> void:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene", "")
-	assert_eq(path, "res://src/game/game.tscn")
+	assert_eq(path, "res://src/game/main_menu.tscn")
 	assert_true(ResourceLoader.exists(path), "main scene must be set and exist")
-	if OS.has_environment("AILEEN_NO_ASSETS"):
-		return  # loading it needs the gitignored Pixel Crawler packs
 	assert_not_null(load(path) as PackedScene, "main scene must load")
+
+
+func test_game_scene_loads() -> void:
+	var path: String = "res://src/game/game.tscn"
+	assert_true(ResourceLoader.exists(path), "game scene must exist")
+	if OS.has_environment("AILEEN_NO_ASSETS"):
+		return
+	assert_not_null(load(path) as PackedScene, "game scene must load")
+
+
+func test_ui_accept_has_pad_a_and_keeps_keyboard() -> void:
+	var events: Array[InputEvent] = InputMap.action_get_events(&"ui_accept")
+	var keys: Array[Key] = []
+	var pad_buttons: Array[JoyButton] = []
+	for event: InputEvent in events:
+		if event is InputEventKey:
+			keys.append((event as InputEventKey).keycode)
+		elif event is InputEventJoypadButton:
+			pad_buttons.append((event as InputEventJoypadButton).button_index)
+	assert_has(keys, KEY_ENTER)
+	assert_has(keys, KEY_KP_ENTER)
+	assert_has(keys, KEY_SPACE)
+	assert_has(pad_buttons, JOY_BUTTON_A)
 
 
 func test_pixel_art_display() -> void:

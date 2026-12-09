@@ -2,7 +2,7 @@
 
 Top-down 2D pixel-art action roguelite in Godot (GDScript). Aileen, a druid, fights corrupted enemies in arena encounters with a staff (light/heavy attacks), a dash, animal transformations (bear, wolf, lynx) and summoned beasts. Between encounters the player picks the next node on a hex-grid overworld map, trading time and corruption for loot (Ship of Fools). Runes (Hades-style boons) and equipment transform abilities. Design: `doc/game-design-document.md`. Board: GitHub issues and milestones on `InjustFr/aileen-cursed-forest`, kanban in the GitHub Project https://github.com/users/InjustFr/projects/4
 
-State (2026-12-09): the main scene is `src/game/game.tscn` (Game → RunState → prototype room `src/map/room.tscn`). The architecture below is the **target**; build toward it, do not scaffold empty folders or components ahead of need.
+State (2026-12-09): the main scene is `src/game/main_menu.tscn` (menu → Game → RunState → prototype room `src/map/room.tscn`). The architecture below is the **target**; build toward it, do not scaffold empty folders or components ahead of need.
 
 This game is the successor of two Louis prototypes. Reuse their ideas, not their code verbatim (see "Lineage" for their known bugs):
 - `~/Dev/natures-champion` (isometric, same druid concept): component nodes wired by `@export`, generic resource component for health/mana, `Stats`/form Resources, upgrade Resources carrying an optional script, strict typing, CLAUDE.md pitfalls.
@@ -11,7 +11,7 @@ This game is the successor of two Louis prototypes. Reuse their ideas, not their
 ## Engine and running
 
 - `project.godot` features say **4.5**; the installed editor is **4.7.2 standard, not mono** (`/Applications/Godot.app`). Opening in the editor may bump `config/features` and add `.uid` files: commit that on its own, never mixed with gameplay.
-- `make run` runs the game, `make editor` opens the editor, `make check` runs the main scene headless ~2 s and fails on any engine error (filters the `.NET`/`dotnet` noise of the mono build). `check` only parses scripts the main scene loads.
+- `make run` runs the game, `make editor` opens the editor, `make check` runs the main scene headless ~2 s and fails on any engine error (filters the `.NET`/`dotnet` noise of the mono build). `check` only parses scripts the main scene loads (`game.tscn` is loaded through the menu's ext_resource).
 - `make templates` installs the 4.7.2 export templates once per machine (SHA-512 checked; `GODOT_VERSION` in the Makefile follows `ci.yml`). `make export` then builds release `Windows Desktop` and `macOS` presets (`export_presets.cfg`) into the gitignored `build/`. Builds embed the Pixel Crawler packs (the licence allows it inside a game, not as raw files): never commit, attach or build them in CI. macOS is ad-hoc signed, Windows unsigned; no credentials in git.
 - `make test` runs GUT 9.7.1 (`addons/gut/`, vendored, MIT; 9.7 is the line for Godot 4.7) headless on `test/test_*.gd` (`.gutconfig.json`); it imports first so a fresh clone works. `make qa` = check + test, run it before every commit. Tests extend `GutTest`; use `add_child_autofree` for scenes. Every new non-trivial logic (stats, rune equip/unequip, spawn weights, hex map) gets a test.
 - `check` and `test` import first (`qa` imports once). Each Godot step has a timeout (`IMPORT_TIMEOUT=120`, `CHECK_TIMEOUT=60`, `TEST_TIMEOUT=120`, seconds) so a hang fails with `timeout after Ns`. `make guard` (run by import) fails on a symlink inside `PACKS` (default `assets/Pixel_Crawler`) pointing at itself, its parent or an ancestor, which hangs the import: in a worktree link the packs with `ln -sfn`, never plain `ln -s`.
@@ -80,7 +80,7 @@ src/audio/           Audio autoload (bus names, volumes); music/SFX players late
 ### Run flow and coupling
 
 - `Game` owns a `RunState` (seed, overworld map, corruption turn, player health/mana, runes, equipment) and passes it down to what it instantiates. **References down, signals up.** No `Global` service locator (CallOfTheMask's `Global.level.room_map` reach-ins). Add an autoload only for something truly global (audio bus manager, settings) and say why in this file.
-- `Audio` is the one autoload (`src/audio/audio.gd`, no `class_name`, it would clash with the global): bus volumes are engine-global `AudioServer` state shared by the settings menu, music and every sound across scene swaps, and one owner keeps the bus names (`Audio.MUSIC`, `Audio.SFX`) in one place. Buses come from `default_bus_layout.tres`.
+- `Audio` is the one autoload (`src/audio/audio.gd`, no `class_name`, it would clash with the global): bus volumes are engine-global `AudioServer` state shared by the settings menu, music and every sound across scene swaps, and one owner keeps the bus names (`Audio.MUSIC`, `Audio.SFX`) in one place. Buses come from `default_bus_layout.tres`. It also loads (in `_ready`) and saves the three volumes in `user://settings.cfg` (section `audio`); `settings_path` exists so tests never touch the player's file.
 - Overworld node chosen → `Game` instantiates the encounter arena with its `Encounter` data → arena `cleared` → back to the overworld. Restart = free the run subtree and build a new `RunState`.
 - Spawned projectiles/effects go into a container the arena exposes, not `get_parent()` of the shooter.
 
