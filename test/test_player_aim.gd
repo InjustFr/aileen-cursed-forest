@@ -11,6 +11,7 @@ var _axes_moved: Array[JoyAxis] = []
 
 
 func before_each() -> void:
+	assert_false(Input.is_physical_key_pressed(KEY_A), "a previous test left KEY_A held")
 	player = add_child_autofree((load("res://src/entities/player/player.tscn") as PackedScene).instantiate() as Player)
 
 
@@ -88,6 +89,9 @@ func test_device_switch() -> void:
 	Input.parse_input_event(key)
 	await wait_frames(2)
 	assert_false(player.using_pad)
+	key.pressed = false  # Input keeps the physical key held otherwise, leaking into later tests
+	Input.parse_input_event(key)
+	await wait_frames(2)
 
 
 func test_joypad_motion_needs_threshold() -> void:
