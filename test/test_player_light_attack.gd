@@ -186,3 +186,14 @@ func test_dead_player_cannot_swing() -> void:
 	assert_true(melee.shape.disabled)
 	assert_false((hitbox.get_node("MissingArt") as CanvasItem).is_visible_in_tree())
 	assert_false(melee.busy)
+
+
+func test_zero_active_time_does_not_keep_the_hitbox_on() -> void:
+	melee.active_time = 0.0
+	assert_true(melee.trigger(Vector2.RIGHT))
+	await wait_physics_frames(3)
+	assert_true(melee.shape.disabled)
+	assert_false(hitbox.visible)
+	assert_true(melee.busy)
+	await wait_seconds(RECOVERY + 0.1)
+	assert_false(melee.busy)
