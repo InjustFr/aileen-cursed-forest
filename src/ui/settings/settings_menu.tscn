@@ -52,6 +52,7 @@ size_flags_vertical = 4
 max_value = 1.0
 step = 0.05
 value = 1.0
+accessibility_name = "Master"
 
 [node name="MasterValue" type="Label" parent="CenterContainer/VBoxContainer/Volumes"]
 custom_minimum_size = Vector2(40, 0)
@@ -70,6 +71,7 @@ size_flags_vertical = 4
 max_value = 1.0
 step = 0.05
 value = 1.0
+accessibility_name = "Music"
 
 [node name="MusicValue" type="Label" parent="CenterContainer/VBoxContainer/Volumes"]
 custom_minimum_size = Vector2(40, 0)
@@ -88,6 +90,7 @@ size_flags_vertical = 4
 max_value = 1.0
 step = 0.05
 value = 1.0
+accessibility_name = "Sound effects"
 
 [node name="SfxValue" type="Label" parent="CenterContainer/VBoxContainer/Volumes"]
 custom_minimum_size = Vector2(40, 0)
