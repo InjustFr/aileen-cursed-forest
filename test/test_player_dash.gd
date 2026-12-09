@@ -91,8 +91,10 @@ func test_aim_source_uses_aim_and_falls_back_to_facing() -> void:
 	Input.action_release(&"move_right")
 	await _finish_dash()
 	await wait_seconds(COOLDOWN + 0.1)
+	player.facing = Vector2.LEFT
+	await wait_physics_frames(1)
 	await _press_dash()
-	assert_eq(get_signal_parameters(player, "dashed", 1), [player.facing])
+	assert_eq(get_signal_parameters(player, "dashed", 1), [Vector2.LEFT])
 
 
 func test_half_tilt_still_covers_full_distance() -> void:
