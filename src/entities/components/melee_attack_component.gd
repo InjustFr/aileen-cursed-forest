@@ -26,7 +26,10 @@ func trigger(direction: Vector2) -> bool:
 	hitbox.position = direction.normalized() * offset
 	hitbox.rotation = direction.angle()
 	_set_active(true)
-	_timer.start(active_time)
+	if active_time > 0.0:
+		_timer.start(active_time)
+	else:
+		_on_timeout()
 	return true
 
 

@@ -22,6 +22,7 @@ var is_dead: bool = false
 var _knockback: Vector2 = Vector2.ZERO
 var _knockback_decay: float = 0.0
 var _flash_timer: Timer
+var _lethal_hit: bool = false
 
 
 func _ready() -> void:
@@ -53,8 +54,9 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	if _knockback != Vector2.ZERO:
-		velocity = _knockback
+		var before: Vector2 = _knockback
 		_knockback = _knockback.move_toward(Vector2.ZERO, _knockback_decay * delta)
+		velocity = (before + _knockback) / 2.0
 	else:
 		var direction: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 		velocity = direction * speed
@@ -78,7 +80,9 @@ func update_aim(cursor: Vector2) -> void:
 
 
 func _on_hurt(attack: Attack) -> void:
-	if sprite and hit_flash_duration > 0.0:
+	var flash: bool = not is_dead or _lethal_hit
+	_lethal_hit = false
+	if flash and sprite and hit_flash_duration > 0.0:
 		sprite.modulate = hit_flash_color
 		_flash_timer.start(hit_flash_duration)
 	if is_dead or attack.knockback <= 0.0 or knockback_duration <= 0.0 or not is_instance_valid(attack.source):
@@ -94,6 +98,8 @@ func _on_depleted() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	_lethal_hit = true
+	set_deferred("_lethal_hit", false)
 	velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO
 	update_animation()

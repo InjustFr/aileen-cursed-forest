@@ -16,6 +16,7 @@ func before_each() -> void:
 func after_each() -> void:
 	Input.action_release(&"move_left")
 	Input.action_release(&"move_right")
+	Input.action_release(&"light_attack")
 
 
 func _source(at: Vector2 = Vector2(-50, 0)) -> Node2D:
@@ -120,3 +121,29 @@ func test_shots_fly_through_the_dead() -> void:
 	await wait_physics_frames(3)
 	assert_true(is_instance_valid(p))
 	assert_eq(player.health.current, 0)
+
+
+func test_knockback_travel_matches_average_speed_at_60hz() -> void:
+	player.hurtbox.receive(_attack(1, 200.0))
+	await wait_physics_frames(20)
+	assert_almost_eq(player.position.x, 200.0 * player.knockback_duration / 2.0, 1.0)
+
+
+func test_second_hit_on_the_dead_does_not_flash() -> void:
+	player.hurtbox.iframe_duration = 0.0
+	player.hurtbox.receive(_attack(99))
+	assert_eq(player.sprite.modulate, player.hit_flash_color)
+	player.sprite.modulate = Color.WHITE
+	player.hurtbox.receive(_attack(99))
+	assert_ne(player.sprite.modulate, player.hit_flash_color)
+	await wait_physics_frames(2)
+	player.hurtbox.receive(_attack(99))
+	assert_ne(player.sprite.modulate, player.hit_flash_color)
+
+
+func test_no_swing_after_death() -> void:
+	player.hurtbox.receive(_attack(99))
+	Input.action_press(&"light_attack")
+	await wait_physics_frames(3)
+	assert_false(player.light_attack.busy)
+	assert_false(player.light_attack.hitbox.visible)
