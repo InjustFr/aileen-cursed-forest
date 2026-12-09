@@ -55,7 +55,7 @@ src/runes/           Rune resource + RuneEffect scripts + .tres
 src/equipment/       Equipment resource + .tres
 src/ui/              hud (health, mana, runes), menus, ui/components
 src/utils/           state_machine.gd and small helpers
-src/audio/           Audio autoload (bus names, volumes); music/SFX players later
+src/audio/           Audio autoload (bus names, volumes, music crossfader `play_music`); SFX players later
 ```
 
 ## Architecture rules
