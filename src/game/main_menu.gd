@@ -3,6 +3,9 @@ extends Control
 
 @export var game_scene: PackedScene
 @export var new_game_button: Button
+@export var settings_button: Button
+@export var main_panel: Control
+@export var settings_menu: SettingsMenu
 
 
 func _ready() -> void:
@@ -11,6 +14,16 @@ func _ready() -> void:
 
 func _on_new_game_pressed() -> void:
 	get_tree().change_scene_to_packed(game_scene)
+
+
+func _on_settings_pressed() -> void:
+	main_panel.hide()
+	settings_menu.open()
+
+
+func _on_settings_closed() -> void:
+	main_panel.show()
+	settings_button.grab_focus()
 
 
 func _on_quit_pressed() -> void:

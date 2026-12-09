@@ -80,7 +80,7 @@ src/audio/           Audio autoload (bus names, volumes, music crossfader `play_
 ### Run flow and coupling
 
 - `Game` owns a `RunState` (seed, overworld map, corruption turn, player health/mana, runes, equipment) and passes it down to what it instantiates. **References down, signals up.** No `Global` service locator (CallOfTheMask's `Global.level.room_map` reach-ins). Add an autoload only for something truly global (audio bus manager, settings) and say why in this file.
-- `Audio` is the one autoload (`src/audio/audio.gd`, no `class_name`, it would clash with the global): bus volumes are engine-global `AudioServer` state shared by the settings menu, music and every sound across scene swaps, and one owner keeps the bus names (`Audio.MUSIC`, `Audio.SFX`) in one place. Buses come from `default_bus_layout.tres`.
+- `Audio` is the one autoload (`src/audio/audio.gd`, no `class_name`, it would clash with the global): bus volumes are engine-global `AudioServer` state shared by the settings menu, music and every sound across scene swaps, and one owner keeps the bus names (`Audio.MUSIC`, `Audio.SFX`) in one place. Buses come from `default_bus_layout.tres`. It also loads (in `_ready`) and saves the three volumes in `user://settings.cfg` (section `audio`); `settings_path` exists so tests never touch the player's file.
 - Overworld node chosen → `Game` instantiates the encounter arena with its `Encounter` data → arena `cleared` → back to the overworld. Restart = free the run subtree and build a new `RunState`.
 - Spawned projectiles/effects go into a container the arena exposes, not `get_parent()` of the shooter.
 

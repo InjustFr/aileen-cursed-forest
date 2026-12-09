@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" path="res://src/game/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://src/game/game.tscn" id="2_game"]
+[ext_resource type="PackedScene" path="res://src/ui/settings/settings_menu.tscn" id="3_settings"]
 
-[node name="MainMenu" type="Control" node_paths=PackedStringArray("new_game_button")]
+[node name="MainMenu" type="Control" node_paths=PackedStringArray("new_game_button", "settings_button", "main_panel", "settings_menu")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,6 +14,9 @@ grow_vertical = 2
 script = ExtResource("1_menu")
 game_scene = ExtResource("2_game")
 new_game_button = NodePath("CenterContainer/VBoxContainer/Buttons/NewGame")
+settings_button = NodePath("CenterContainer/VBoxContainer/Buttons/Settings")
+main_panel = NodePath("CenterContainer")
+settings_menu = NodePath("SettingsMenu")
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -44,13 +48,15 @@ text = "New game"
 
 [node name="Settings" type="Button" parent="CenterContainer/VBoxContainer/Buttons"]
 layout_mode = 2
-focus_mode = 0
-disabled = true
 text = "Settings"
 
 [node name="Quit" type="Button" parent="CenterContainer/VBoxContainer/Buttons"]
 layout_mode = 2
 text = "Quit"
 
+[node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]
+
 [connection signal="pressed" from="CenterContainer/VBoxContainer/Buttons/NewGame" to="." method="_on_new_game_pressed"]
 [connection signal="pressed" from="CenterContainer/VBoxContainer/Buttons/Quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="CenterContainer/VBoxContainer/Buttons/Settings" to="." method="_on_settings_pressed"]
+[connection signal="closed" from="SettingsMenu" to="." method="_on_settings_closed"]
