@@ -7,6 +7,7 @@ extends Node
 @export var windup_time: float = 0.0
 @export var active_time: float = 0.1
 @export var recovery_time: float = 0.25
+@export var sound: AudioStreamPlayer2D
 
 enum Phase { IDLE, WINDUP, ACTIVE, RECOVERY }
 
@@ -35,6 +36,8 @@ func trigger(direction: Vector2) -> bool:
 		_timer.start(windup_time)
 	else:
 		_begin_active()
+	if sound:
+		sound.play()
 	return true
 
 
