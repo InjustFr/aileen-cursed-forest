@@ -13,6 +13,7 @@ enum DashDirection { MOVEMENT, AIM }
 @export var dash_duration: float = 0.15
 @export var dash_cooldown: float = 0.4
 @export var dash_direction: DashDirection = DashDirection.MOVEMENT
+@export var dash_sound: AudioStreamPlayer2D
 @export var heavy_attack: MeleeAttackComponent
 @export var knockback_duration: float = 0.15
 @export var hit_flash_color: Color = Color(1, 0.25, 0.25)
@@ -132,6 +133,8 @@ func _try_dash() -> void:
 	_dash_timer.start(dash_duration)
 	if hurtbox:
 		hurtbox.start_invulnerability(dash_duration)
+	if dash_sound:
+		dash_sound.play()
 	dashed.emit(direction)
 
 
