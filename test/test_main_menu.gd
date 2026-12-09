@@ -8,6 +8,8 @@ var previous_settings_path: String
 
 
 func before_each() -> void:
+	for bus: StringName in [Audio.MASTER, Audio.MUSIC, Audio.SFX]:
+		Audio.set_volume(bus, 1.0)
 	previous_settings_path = Audio.settings_path
 	Audio.settings_path = TEST_SETTINGS_PATH
 

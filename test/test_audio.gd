@@ -26,6 +26,10 @@ func test_bus_layout() -> void:
 	assert_eq(AudioServer.get_bus_send(AudioServer.get_bus_index(&"SFX")), &"Master")
 
 
+func test_pre_run_hook_redirected_autoload_settings() -> void:
+	assert_ne(Audio.settings_path, "user://settings.cfg")
+
+
 func test_autoload_registered() -> void:
 	assert_eq(ProjectSettings.get_setting("autoload/Audio"), "*res://src/audio/audio.gd")
 
