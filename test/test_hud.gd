@@ -89,5 +89,26 @@ func test_hud_scene_layout_and_mouse() -> void:
 	assert_not_null(hud.health_bar)
 	assert_false(hud.health_bar.show_percentage)
 	assert_eq(hud.health_bar.get_global_rect().position, Vector2(8, 8))
+	assert_not_null(hud.mana_bar)
+	assert_false(hud.mana_bar.show_percentage)
+	hud.health_bar.resource = add_child_autofree(_component())
+	hud.mana_bar.resource = add_child_autofree(_component())
+	await wait_process_frames(2)
+	var health_rect: Rect2 = hud.health_bar.get_global_rect()
+	var mana_rect: Rect2 = hud.mana_bar.get_global_rect()
+	assert_eq(mana_rect.position.x, 8.0)
+	assert_gte(mana_rect.position.y, health_rect.end.y)
+	assert_eq(mana_rect.size, health_rect.size)
 	for node: Node in hud.find_children("*", "Control", true, false):
 		assert_eq((node as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE, node.name)
+
+
+func test_hud_mana_bar_tracks_player_mana_only() -> void:
+	var hud: Hud = add_child_autofree((load("res://src/ui/hud/hud.tscn") as PackedScene).instantiate() as Hud)
+	var player: Player = add_child_autofree((load("res://src/entities/player/player.tscn") as PackedScene).instantiate() as Player)
+	hud.health_bar.resource = player.health
+	hud.mana_bar.resource = player.mana
+	assert_eq(hud.mana_bar.value, hud.mana_bar.max_value)
+	player.mana.current = 4
+	assert_eq(hud.mana_bar.value, 4.0)
+	assert_eq(hud.health_bar.value, hud.health_bar.max_value)

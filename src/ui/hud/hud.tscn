@@ -3,9 +3,10 @@
 [ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://src/ui/components/resource_bar.gd" id="2_bar"]
 
-[node name="HUD" type="CanvasLayer" node_paths=PackedStringArray("health_bar")]
+[node name="HUD" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "mana_bar")]
 script = ExtResource("1_hud")
 health_bar = NodePath("Margin/Bars/HealthBar")
+mana_bar = NodePath("Margin/Bars/ManaBar")
 
 [node name="Margin" type="MarginContainer" parent="."]
 anchors_preset = 15
@@ -26,6 +27,12 @@ size_flags_vertical = 0
 mouse_filter = 2
 
 [node name="HealthBar" type="ProgressBar" parent="Margin/Bars"]
+custom_minimum_size = Vector2(80, 8)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_bar")
+
+[node name="ManaBar" type="ProgressBar" parent="Margin/Bars"]
 custom_minimum_size = Vector2(80, 8)
 layout_mode = 2
 mouse_filter = 2
