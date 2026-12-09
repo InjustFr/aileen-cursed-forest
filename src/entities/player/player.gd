@@ -41,7 +41,6 @@ var _dash_velocity: Vector2 = Vector2.ZERO
 var _dash_timer: Timer
 var _dash_cooldown_timer: Timer
 var _form_timer: Timer
-var _scene_frames: SpriteFrames
 
 
 func _ready() -> void:
@@ -66,8 +65,6 @@ func _ready() -> void:
 	if heavy_attack:
 		heavy_attack.hitbox.modifiers = attack_modifiers
 		heavy_attack.hitbox.source = self
-	if sprite:
-		_scene_frames = sprite.sprite_frames
 	if human_form:
 		_apply_form(human_form)
 
@@ -167,7 +164,8 @@ func _apply_form(form: Form) -> void:
 	active_form = form
 	speed = form.speed
 	if sprite:
-		sprite.sprite_frames = form.sprite_frames if form.sprite_frames else _scene_frames
+		sprite.sprite_frames = form.sprite_frames
+		update_animation()
 	if light_attack and form.light:
 		_apply_attack(light_attack, form.light)
 	if heavy_attack and form.heavy:
@@ -183,6 +181,12 @@ func _apply_attack(melee: MeleeAttackComponent, data: FormAttack) -> void:
 	melee.active_time = data.active_time
 	melee.recovery_time = data.recovery_time
 	melee.shape.shape = _rect(data.shape_size)
+	var art: Control = melee.hitbox.get_node_or_null("MissingArt") as Control
+	if art:
+		art.offset_left = -data.shape_size.x / 2.0
+		art.offset_right = data.shape_size.x / 2.0
+		art.offset_top = -data.shape_size.y / 2.0
+		art.offset_bottom = data.shape_size.y / 2.0
 	if data.attack:
 		melee.hitbox.attack = data.attack.duplicate() as Attack
 

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/entities/components/attack.gd" id="1_pwina"]
 [ext_resource type="Script" path="res://src/entities/player/forms/form_attack.gd" id="2_f8pfx"]
 [ext_resource type="Script" path="res://src/entities/player/forms/form.gd" id="3_laweu"]
+[ext_resource type="Texture2D" uid="uid://ws0lcwrjaaxs" path="res://assets/aileen.png" id="4_aileen"]
 
 [sub_resource type="Resource" id="Resource_e16x7"]
 script = ExtResource("1_pwina")
@@ -26,8 +27,32 @@ knockback = 40.0
 script = ExtResource("2_f8pfx")
 attack = SubResource("Resource_g3lpc")
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_aileen"]
+atlas = ExtResource("4_aileen")
+region = Rect2(16, 16, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aileen")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aileen")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}]
+
 [resource]
 script = ExtResource("3_laweu")
 display_name = "Human"
+sprite_frames = SubResource("SpriteFrames_player")
 light = SubResource("Resource_5i7vl")
 heavy = SubResource("Resource_74vqg")

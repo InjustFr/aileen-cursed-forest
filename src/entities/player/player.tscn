@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://src/entities/components/melee_attack_component.gd" id="4_melee"]
 [ext_resource type="Script" path="res://src/entities/components/hitbox_component.gd" id="5_hitbox"]
 [ext_resource type="Script" path="res://src/entities/components/attack.gd" id="6_attack"]
-[ext_resource type="Texture2D" uid="uid://ws0lcwrjaaxs" path="res://assets/aileen.png" id="2_aileen"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
@@ -30,29 +29,6 @@ script = ExtResource("6_attack")
 damage = 3
 knockback = 120.0
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_aileen"]
-atlas = ExtResource("2_aileen")
-region = Rect2(16, 16, 32, 32)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_aileen")
-}],
-"loop": true,
-"name": &"idle",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_aileen")
-}],
-"loop": true,
-"name": &"walk",
-"speed": 5.0
-}]
-
 [node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana", "hurtbox", "hurtbox_shape", "light_attack", "heavy_attack")]
 collision_layer = 2
 collision_mask = 5
@@ -70,9 +46,6 @@ position = Vector2(0, 13)
 shape = SubResource("RectangleShape2D_feet")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
-sprite_frames = SubResource("SpriteFrames_player")
-animation = &"idle"
-autoplay = "idle"
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_resource")

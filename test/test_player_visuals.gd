@@ -32,7 +32,6 @@ func test_frames_are_one_shared_looping_pose() -> void:
 
 func test_shows_and_plays_idle_before_any_physics_frame() -> void:
 	assert_eq(sprite.animation, &"idle")
-	assert_eq(sprite.autoplay, "idle")
 	assert_true(sprite.is_playing())
 
 

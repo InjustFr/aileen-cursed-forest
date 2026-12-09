@@ -169,3 +169,12 @@ func test_no_shared_resource_mutated() -> void:
 	assert_eq(_snapshot(other), before)
 	assert_eq(player.human_form.light.attack.damage, 1)
 	assert_eq((load("res://src/entities/player/forms/human.tres") as Form).speed, 80.0)
+
+
+func test_missing_art_follows_shape_size() -> void:
+	player.transform(_form())
+	var art: Control = player.light_attack.hitbox.get_node("MissingArt") as Control
+	assert_eq(art.get_rect().size, Vector2(30, 10))
+	assert_eq(art.get_rect().position, Vector2(-15, -5))
+	player.revert()
+	assert_eq(art.get_rect().size, Vector2(16, 20))
