@@ -9,11 +9,13 @@ class DoubleDamage extends RuneEffect:
 	static var unequips: int = 0
 	static var last_player: Player
 	@export var factor: int = 2
-	var _modifier: Callable = func(attack: Attack) -> void: attack.damage *= factor
+	var _modifier: Callable
 
 	func on_equip(player: Player) -> void:
 		equips += 1
 		last_player = player
+		var f: int = factor
+		_modifier = func(attack: Attack) -> void: attack.damage *= f
 		player.attack_modifiers.append(_modifier)
 
 	func on_unequip(player: Player) -> void:
@@ -173,6 +175,16 @@ func test_double_equip_and_double_unequip() -> void:
 func test_equip_null_does_nothing() -> void:
 	assert_false(_rune(_double()).equip(null))
 	assert_eq(DoubleDamage.equips, 0)
+
+
+func test_equip_freed_player_is_refused() -> void:
+	var player: Player = _player()
+	player.free()
+	var rune: Rune = _rune(_double())
+	assert_false(rune.equip(player))
+	assert_eq(DoubleDamage.equips, 0)
+	assert_false(rune.unequip())
+	assert_push_error_count(0)
 
 
 func test_unequip_with_freed_player_does_not_call_effect() -> void:
