@@ -172,6 +172,86 @@ func test_no_shared_resource_mutated() -> void:
 
 
 
+func _shapes(p: Player) -> Array[Shape2D]:
+	return [p.hurtbox_shape.shape, p.light_attack.shape.shape, p.heavy_attack.shape.shape]
+
+
+func _enemy_hitbox() -> HitboxComponent:
+	var hitbox: HitboxComponent = HitboxComponent.new()
+	hitbox.collision_layer = 16
+	hitbox.collision_mask = 0
+	var collision: CollisionShape2D = CollisionShape2D.new()
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = Vector2(40, 40)
+	collision.shape = rect
+	hitbox.add_child(collision)
+	hitbox.attack = Attack.new()
+	hitbox.attack.damage = 1
+	return add_child_autofree(hitbox)
+
+
+func test_shapes_are_reused_across_swaps() -> void:
+	var original: Array[Shape2D] = _shapes(player)
+	var form: Form = _form()
+	player.transform(form)
+	var transformed: Array[Shape2D] = _shapes(player)
+	player.revert()
+	var reverted: Array[Shape2D] = _shapes(player)
+	for i: int in original.size():
+		assert_true(is_same(original[i], transformed[i]))
+		assert_true(is_same(original[i], reverted[i]))
+	assert_eq((player.hurtbox_shape.shape as RectangleShape2D).size, Vector2(12, 24))
+
+
+func test_players_do_not_share_shapes() -> void:
+	var other: Player = _new_player()
+	var mine: Array[Shape2D] = _shapes(player)
+	var theirs: Array[Shape2D] = _shapes(other)
+	for i: int in mine.size():
+		assert_false(is_same(mine[i], theirs[i]))
+
+
+func test_overlap_kept_across_same_size_revert() -> void:
+	watch_signals(player.hurtbox)
+	player.hurtbox.iframe_duration = 0.05
+	var enemy: HitboxComponent = _enemy_hitbox()
+	enemy.global_position = player.global_position
+	await wait_physics_frames(3)
+	assert_eq(player.health.current, player.health.max_value - 1)
+	await wait_seconds(0.15)
+	var form: Form = _form()
+	form.hurtbox_size = player.human_form.hurtbox_size
+	player.transform(form)
+	await wait_for_signal(player.reverted, 1.0)
+	await wait_physics_frames(3)
+	assert_eq(player.health.current, player.health.max_value - 1)
+	assert_signal_emit_count(player.hurtbox, "hurt", 1)
+
+
+func test_form_without_frames_keeps_sprite() -> void:
+	var form: Form = _form()
+	form.sprite_frames = null
+	player.transform(form)
+	assert_same(player.active_form, form)
+	assert_eq(player.speed, form.speed)
+	assert_same(player.sprite.sprite_frames, player.human_form.sprite_frames)
+	assert_true(player.sprite.visible)
+	assert_eq(player.sprite.animation, &"idle")
+	assert_true(player.sprite.is_playing())
+
+
+func test_null_human_form_fails_loudly() -> void:
+	var broken: Player = (load(PLAYER_SCENE) as PackedScene).instantiate() as Player
+	broken.human_form = null
+	add_child_autofree(broken)
+	assert_push_error("human_form")
+	for shape: Shape2D in _shapes(broken):
+		assert_true(shape is RectangleShape2D)
+	watch_signals(broken)
+	broken.transform(_form())
+	assert_null(broken.active_form)
+	assert_signal_not_emitted(broken, "transformed")
+
 func test_form_time_left_follows_timer() -> void:
 	assert_eq(player.form_time_left, 0.0)
 	player.transform(_form(0.5))
