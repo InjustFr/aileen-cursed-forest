@@ -9,6 +9,8 @@ var closed_count: int
 
 
 func before_each() -> void:
+	for bus: StringName in [Audio.MASTER, Audio.MUSIC, Audio.SFX]:
+		Audio.set_volume(bus, 1.0)
 	previous_settings_path = Audio.settings_path
 	Audio.settings_path = TEST_SETTINGS_PATH
 	closed_count = 0
@@ -28,6 +30,9 @@ func test_copy_and_slider_ranges() -> void:
 	assert_eq((menu.get_node(VOLUMES_PATH + "/MusicLabel") as Label).text, "Music")
 	assert_eq((menu.get_node(VOLUMES_PATH + "/SfxLabel") as Label).text, "Sound effects")
 	assert_eq((menu.get_node("CenterContainer/VBoxContainer/Back") as Button).text, "Back")
+	assert_eq(menu.master_slider.accessibility_name, "Master")
+	assert_eq(menu.music_slider.accessibility_name, "Music")
+	assert_eq(menu.sfx_slider.accessibility_name, "Sound effects")
 	for slider: HSlider in [menu.master_slider, menu.music_slider, menu.sfx_slider]:
 		assert_eq(slider.min_value, 0.0)
 		assert_eq(slider.max_value, 1.0)

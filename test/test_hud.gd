@@ -218,3 +218,142 @@ func test_hud_rune_indicator_layout_and_mouse() -> void:
 	assert_eq(rows.size(), 3)
 	for node: Node in hud.find_children("*", "Control", true, false):
 		assert_eq((node as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE, node.name)
+
+
+func _form(duration: float = 0.5, display_name: String = "Bear") -> Form:
+	var form: Form = Form.new()
+	form.display_name = display_name
+	form.duration = duration
+	form.sprite_frames = SpriteFrames.new()
+	return form
+
+
+func _real_player() -> Player:
+	return add_child_autofree((load("res://src/entities/player/player.tscn") as PackedScene).instantiate() as Player)
+
+
+func _transform_hud() -> Hud:
+	return add_child_autofree((load("res://src/ui/hud/hud.tscn") as PackedScene).instantiate() as Hud)
+
+
+func test_transform_indicator_unbound_and_human_form_hidden() -> void:
+	var indicator: TransformIndicator = _transform_hud().transform_indicator
+	assert_false(indicator.visible)
+	indicator.player = _real_player()
+	assert_false(indicator.visible)
+	indicator.player = null
+	assert_false(indicator.visible)
+
+
+func test_transform_indicator_shows_name_and_duration_then_reverts() -> void:
+	var indicator: TransformIndicator = _transform_hud().transform_indicator
+	var player: Player = _real_player()
+	indicator.player = player
+	var form: Form = _form()
+	player.transform(form)
+	assert_true(indicator.visible)
+	assert_eq(indicator.name_label.text, "Bear")
+	assert_eq(indicator.time_bar.max_value, form.duration)
+	assert_eq(indicator.time_bar.value, form.duration)
+	player.revert()
+	assert_false(indicator.visible)
+
+
+func test_transform_indicator_bar_follows_timer() -> void:
+	var indicator: TransformIndicator = _transform_hud().transform_indicator
+	var player: Player = _real_player()
+	indicator.player = player
+	player.transform(_form())
+	await wait_process_frames(5)
+	assert_lt(indicator.time_bar.value, 0.5)
+	assert_almost_eq(indicator.time_bar.value, player.form_time_left, 0.05)
+
+
+func test_transform_indicator_retransform_switches_without_hiding() -> void:
+	var indicator: TransformIndicator = _transform_hud().transform_indicator
+	var player: Player = _real_player()
+	indicator.player = player
+	player.transform(_form(0.5, "Bear"))
+	await wait_process_frames(5)
+	var wolf: Form = _form(2.0, "Wolf")
+	player.transform(wolf)
+	assert_true(indicator.visible)
+	assert_eq(indicator.name_label.text, "Wolf")
+	assert_eq(indicator.time_bar.max_value, 2.0)
+	assert_eq(indicator.time_bar.value, 2.0)
+
+
+func test_transform_indicator_hides_on_timeout() -> void:
+	var indicator: TransformIndicator = _transform_hud().transform_indicator
+	var player: Player = _real_player()
+	indicator.player = player
+	player.transform(_form(0.1))
+	await wait_for_signal(player.reverted, 1.0)
+	assert_false(indicator.visible)
+
+
+func test_transform_indicator_hides_on_death() -> void:
+	var indicator: TransformIndicator = _transform_hud().transform_indicator
+	var player: Player = _real_player()
+	indicator.player = player
+	player.transform(_form())
+	player.health.current = 0
+	assert_false(indicator.visible)
+	assert_false(indicator.is_processing())
+
+
+func test_transform_indicator_bind_while_transformed() -> void:
+	var indicator: TransformIndicator = _transform_hud().transform_indicator
+	var player: Player = _real_player()
+	player.transform(_form(2.0, "Lynx"))
+	await wait_process_frames(5)
+	indicator.player = player
+	assert_true(indicator.visible)
+	assert_eq(indicator.name_label.text, "Lynx")
+	assert_lt(indicator.time_bar.value, 2.0)
+	var dead: Player = _real_player()
+	dead.transform(_form())
+	dead.health.current = 0
+	indicator.player = dead
+	assert_false(indicator.visible)
+
+
+func test_transform_indicator_rebind_ignores_old_player_and_survives_free() -> void:
+	var indicator: TransformIndicator = _transform_hud().transform_indicator
+	var a: Player = _real_player()
+	var b: Player = _real_player()
+	indicator.player = a
+	indicator.player = b
+	a.transform(_form())
+	assert_false(indicator.visible)
+	b.transform(_form())
+	assert_true(indicator.visible)
+	b.free()
+	indicator.player = a
+	assert_true(indicator.visible)
+	assert_push_error_count(0)
+
+
+func test_transform_indicator_layout_stable_and_clipped() -> void:
+	var hud: Hud = _transform_hud()
+	var player: Player = _real_player()
+	_rune().equip(player)
+	hud.health_bar.resource = player.health
+	hud.mana_bar.resource = player.mana
+	hud.rune_indicator.player = player
+	hud.transform_indicator.player = player
+	await wait_process_frames(2)
+	var bars: Control = hud.transform_indicator.get_parent() as Control
+	assert_eq(hud.transform_indicator, bars.get_child(bars.get_child_count() - 1))
+	var before: Array[Rect2] = [hud.health_bar.get_global_rect(), hud.mana_bar.get_global_rect(), hud.rune_indicator.get_global_rect()]
+	player.transform(_form(0.5, "x".repeat(100)))
+	await wait_process_frames(2)
+	var after: Array[Rect2] = [hud.health_bar.get_global_rect(), hud.mana_bar.get_global_rect(), hud.rune_indicator.get_global_rect()]
+	assert_eq(after, before)
+	var rect: Rect2 = hud.transform_indicator.get_global_rect()
+	assert_eq(rect.position.x, 8.0)
+	assert_gte(rect.position.y, before[2].end.y)
+	assert_eq(hud.transform_indicator.time_bar.get_global_rect().size.x, 80.0)
+	assert_eq(bars.get_global_rect().size.x, 80.0)
+	for node: Node in hud.find_children("*", "Control", true, false):
+		assert_eq((node as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE, node.name)
