@@ -6,6 +6,12 @@ const ACTIONS: Array[StringName] = [
 	&"light_attack", &"heavy_attack", &"dash", &"interact", &"transform", &"summon",
 ]
 
+## Right stick, pad-only on purpose: mouse aim is read from the cursor position.
+const AIM_ACTIONS: Dictionary[StringName, Vector2i] = {
+	&"aim_left": Vector2i(2, -1), &"aim_right": Vector2i(2, 1),
+	&"aim_up": Vector2i(3, -1), &"aim_down": Vector2i(3, 1),
+}
+
 const LAYERS: Dictionary[int, String] = {
 	1: "world", 2: "player", 3: "enemies", 4: "player_hitbox", 5: "enemy_hitbox", 6: "interactable",
 }
@@ -39,9 +45,23 @@ func test_every_action_has_keyboard_or_mouse_and_pad() -> void:
 			"%s needs a controller binding" % action)
 
 
+func test_aim_actions_are_right_stick_only() -> void:
+	for action: StringName in AIM_ACTIONS:
+		assert_true(InputMap.has_action(action), "missing action %s" % action)
+		if not InputMap.has_action(action):
+			continue
+		assert_almost_eq(InputMap.action_get_deadzone(action), 0.2, 0.001, action)
+		var events: Array[InputEvent] = InputMap.action_get_events(action)
+		assert_eq(events.size(), 1, action)
+		var motion := events[0] as InputEventJoypadMotion
+		assert_not_null(motion, "%s must be a joypad motion" % action)
+		if motion != null:
+			assert_eq(Vector2i(motion.axis, signi(int(motion.axis_value))), AIM_ACTIONS[action], action)
+
+
 func test_no_two_actions_share_a_binding() -> void:
 	var seen: Dictionary[String, StringName] = {}
-	for action: StringName in ACTIONS:
+	for action: StringName in ACTIONS + AIM_ACTIONS.keys():
 		if not InputMap.has_action(action):
 			continue
 		for event: InputEvent in InputMap.action_get_events(action):

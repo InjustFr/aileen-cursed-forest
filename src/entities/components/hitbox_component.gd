@@ -2,6 +2,8 @@ class_name HitboxComponent
 extends Area2D
 ## Deals its Attack to HurtboxComponents. Layer player_hitbox or enemy_hitbox, set in the scene.
 
+signal landed(hurtbox: HurtboxComponent)  # emitted by the hurtbox when the attack was applied
+
 @export var attack: Attack
 @export var source: Node2D  # becomes Entity once #1 lands
 ## Each modifier is func(attack: Attack) -> void and mutates the copy it gets (rune hook, #46).
