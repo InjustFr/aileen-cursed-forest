@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/enemies/target_dummy/target_dummy.gd" id="1_dummy"]
+[ext_resource type="Texture2D" path="res://assets/Pixel_Crawler/Pixel Crawler - Free Pack/Environment/Props/Static/Farm.png" id="2_farm"]
+[ext_resource type="Script" path="res://src/entities/components/resource_component.gd" id="3_resource"]
+[ext_resource type="Script" path="res://src/entities/components/hurtbox_component.gd" id="4_hurtbox"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_foot"]
+size = Vector2(8, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(16, 40)
+
+[node name="TargetDummy" type="CharacterBody2D" node_paths=PackedStringArray("health")]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("1_dummy")
+health = NodePath("Health")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 21)
+shape = SubResource("RectangleShape2D_foot")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_farm")
+region_enabled = true
+region_rect = Rect2(240, 32, 32, 48)
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3_resource")
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("4_hurtbox")
+health = NodePath("../Health")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_body")
