@@ -11,3 +11,4 @@ func _ready() -> void:
 	hud.health_bar.resource = player.health
 	hud.mana_bar.resource = player.mana
 	hud.rune_indicator.player = player
+	hud.transform_indicator.player = player
