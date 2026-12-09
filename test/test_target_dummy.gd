@@ -128,3 +128,74 @@ func test_enemy_hitbox_does_nothing() -> void:
 	if _skip_without_assets():
 		return
 	assert_eq(await _overlap_health(ENEMY_HITBOX_BIT), 10)
+
+
+func _projectiles(container: Node) -> Array[Projectile]:
+	var found: Array[Projectile] = []
+	for child: Node in container.get_children():
+		if child is Projectile:
+			found.append(child)
+	return found
+
+
+func test_fire_defaults() -> void:
+	var dummy: TargetDummy = TargetDummy.new()
+	assert_eq(dummy.fire_interval, 1.5)
+	assert_eq(dummy.shot_direction, Vector2.DOWN)
+	assert_eq(dummy.spawn_offset, Vector2.ZERO)
+	assert_null(dummy.projectile_container)
+	dummy.free()
+
+
+func test_fire_spawns_one_projectile_from_the_dummy() -> void:
+	var dummy: TargetDummy = _built_dummy()
+	var container: Node2D = add_child_autofree(Node2D.new())
+	dummy.projectile_container = container
+	dummy.global_position = Vector2(10, 20)
+	dummy.spawn_offset = Vector2(3, 4)
+	dummy.shot_direction = Vector2(0, 5)
+	dummy.fire()
+	var shots: Array[Projectile] = _projectiles(container)
+	assert_eq(shots.size(), 1)
+	assert_eq(shots[0].global_position, Vector2(13, 24))
+	assert_eq(shots[0].direction, Vector2.DOWN)
+	assert_eq(shots[0].hitbox.source, dummy)
+
+
+func test_fires_repeatedly_on_the_interval() -> void:
+	var dummy: TargetDummy = TargetDummy.new()
+	dummy.fire_interval = 0.05
+	var container: Node2D = add_child_autofree(Node2D.new())
+	dummy.projectile_container = container
+	add_child_autofree(dummy)
+	await wait_seconds(0.4)
+	assert_gte(_projectiles(container).size(), 2)
+
+
+func test_no_container_spawns_nothing() -> void:
+	var dummy: TargetDummy = TargetDummy.new()
+	dummy.fire_interval = 0.05
+	add_child_autofree(dummy)
+	await wait_seconds(0.2)
+	assert_eq(_projectiles(self).size(), 0)
+	assert_eq(_projectiles(dummy).size(), 0)
+
+
+func test_freed_container_skips_the_shot() -> void:
+	var dummy: TargetDummy = _built_dummy()
+	var container: Node2D = Node2D.new()
+	add_child(container)
+	dummy.projectile_container = container
+	container.free()
+	dummy.fire()
+	assert_eq(_projectiles(self).size(), 0)
+
+
+func test_zero_interval_never_fires() -> void:
+	var dummy: TargetDummy = TargetDummy.new()
+	dummy.fire_interval = 0.0
+	var container: Node2D = add_child_autofree(Node2D.new())
+	dummy.projectile_container = container
+	add_child_autofree(dummy)
+	await wait_seconds(0.2)
+	assert_eq(_projectiles(container).size(), 0)
