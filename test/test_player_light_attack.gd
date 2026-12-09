@@ -169,3 +169,20 @@ func test_modifier_added_after_ready_applies() -> void:
 	player.facing = Vector2.DOWN
 	await _press()
 	assert_eq(health.current, 98)
+
+
+func test_hitbox_follows_moved_player() -> void:
+	player.global_position = Vector2(100, 50)
+	var health: ResourceComponent = _target(Vector2(0, 14))
+	player.facing = Vector2.DOWN
+	await _press()
+	assert_true(hitbox.global_position.is_equal_approx(player.global_position + Vector2.DOWN * melee.offset))
+	assert_eq(health.current, 99)
+
+
+func test_dead_player_cannot_swing() -> void:
+	player.health.depleted.emit()
+	await _press()
+	assert_true(melee.shape.disabled)
+	assert_false((hitbox.get_node("MissingArt") as CanvasItem).is_visible_in_tree())
+	assert_false(melee.busy)
