@@ -10,8 +10,9 @@ This game is the successor of two Louis prototypes. Reuse their ideas, not their
 
 ## Engine and running
 
-- `project.godot` features say **4.5**; the installed editor is **4.7.2 mono** (`/Applications/Godot.app`). Opening in the editor may bump `config/features` and add `.uid` files: commit that on its own, never mixed with gameplay.
+- `project.godot` features say **4.5**; the installed editor is **4.7.2 standard, not mono** (`/Applications/Godot.app`). Opening in the editor may bump `config/features` and add `.uid` files: commit that on its own, never mixed with gameplay.
 - `make run` runs the game, `make editor` opens the editor, `make check` runs the main scene headless ~2 s and fails on any engine error (filters the `.NET`/`dotnet` noise of the mono build). `check` only parses scripts the main scene loads.
+- `make templates` installs the 4.7.2 export templates once per machine (SHA-512 checked; `GODOT_VERSION` in the Makefile follows `ci.yml`). `make export` then builds release `Windows Desktop` and `macOS` presets (`export_presets.cfg`) into the gitignored `build/`. Builds embed the Pixel Crawler packs (the licence allows it inside a game, not as raw files): never commit, attach or build them in CI. macOS is ad-hoc signed, Windows unsigned; no credentials in git.
 - `make test` runs GUT 9.7.1 (`addons/gut/`, vendored, MIT; 9.7 is the line for Godot 4.7) headless on `test/test_*.gd` (`.gutconfig.json`); it imports first so a fresh clone works. `make qa` = check + test, run it before every commit. Tests extend `GutTest`; use `add_child_autofree` for scenes. Every new non-trivial logic (stats, rune equip/unequip, spawn weights, hex map) gets a test.
 - Current tests guard project config (main scene, pixel display, input map from the GDD, layer names) and the room (fails if the Pixel Crawler packs are missing locally).
 - 640×360 viewport, window 1280×720, `stretch/mode=viewport`, integer scale, nearest filter. Pixel art: keep positions integer-friendly, 16 px tiles.
