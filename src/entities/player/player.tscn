@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/entities/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://src/entities/components/resource_component.gd" id="2_resource"]
 [ext_resource type="Texture2D" uid="uid://ws0lcwrjaaxs" path="res://assets/aileen.png" id="2_aileen"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
@@ -29,11 +30,12 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite")]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health")]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
 sprite = NodePath("Sprite")
+health = NodePath("Health")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 13)
@@ -43,3 +45,6 @@ shape = SubResource("RectangleShape2D_feet")
 sprite_frames = SubResource("SpriteFrames_player")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2_resource")
