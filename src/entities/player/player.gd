@@ -28,6 +28,9 @@ signal reverted
 
 var speed: float = 80.0
 var active_form: Form
+var form_time_left: float:
+	get:
+		return _form_timer.time_left if _form_timer else 0.0
 var aim: Vector2 = Vector2.DOWN
 var using_pad: bool = false
 var attack_modifiers: Array[Callable] = []
