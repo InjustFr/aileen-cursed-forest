@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://src/ui/components/resource_bar.gd" id="2_bar"]
+[ext_resource type="Script" path="res://src/ui/hud/rune_indicator.gd" id="3_runes"]
 
-[node name="HUD" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "mana_bar")]
+[node name="HUD" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "mana_bar", "rune_indicator")]
 script = ExtResource("1_hud")
 health_bar = NodePath("Margin/Bars/HealthBar")
 mana_bar = NodePath("Margin/Bars/ManaBar")
+rune_indicator = NodePath("Margin/Bars/RuneIndicator")
 
 [node name="Margin" type="MarginContainer" parent="."]
 anchors_preset = 15
@@ -37,3 +39,10 @@ custom_minimum_size = Vector2(80, 8)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("2_bar")
+
+[node name="RuneIndicator" type="HFlowContainer" parent="Margin/Bars"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+script = ExtResource("3_runes")
