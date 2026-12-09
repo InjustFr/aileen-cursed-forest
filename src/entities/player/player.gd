@@ -14,6 +14,8 @@ extends Entity
 var aim: Vector2 = Vector2.DOWN
 ## Last device used: false = keyboard and mouse, true = pad.
 var using_pad: bool = false
+## Modifiers every Aileen hitbox runs (func(attack: Attack) -> void). Runes add and remove theirs here; each player HitboxComponent shares this array (`hitbox.modifiers = attack_modifiers`).
+var attack_modifiers: Array[Callable] = []
 
 
 func _input(event: InputEvent) -> void:
