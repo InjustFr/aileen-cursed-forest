@@ -17,7 +17,8 @@ func trigger() -> Summon:
 	var beast: Summon = instance as Summon
 	if beast == null:
 		push_error("SummonComponent: summon_scene must be a Summon scene")
-		instance.free()
+		if instance:
+			instance.free()
 		return null
 	_beasts.append(beast)
 	beast.died.connect(_release.bind(beast), CONNECT_ONE_SHOT)
