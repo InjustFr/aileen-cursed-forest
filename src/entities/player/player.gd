@@ -4,6 +4,8 @@ extends Entity
 
 ## Placeholder, px/s (5 tiles/s). Moves to the Form resource with #39.
 @export var speed: float = 80.0
+## Aileen's health (max_value placeholder: the component default). #23 points her hurtbox at it.
+@export var health: ResourceComponent
 
 
 func _physics_process(_delta: float) -> void:

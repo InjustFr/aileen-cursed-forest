@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://src/ui/components/resource_bar.gd" id="2_bar"]
+
+[node name="HUD" type="CanvasLayer" node_paths=PackedStringArray("health_bar")]
+script = ExtResource("1_hud")
+health_bar = NodePath("Margin/Bars/HealthBar")
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Bars" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="HealthBar" type="ProgressBar" parent="Margin/Bars"]
+custom_minimum_size = Vector2(80, 8)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_bar")
