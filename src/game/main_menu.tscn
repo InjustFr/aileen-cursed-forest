@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/game/main_menu.gd" id="1_menu"]
-[ext_resource type="PackedScene" path="res://src/game/game.tscn" id="2_game"]
 [ext_resource type="PackedScene" path="res://src/ui/settings/settings_menu.tscn" id="3_settings"]
 
 [node name="MainMenu" type="Control" node_paths=PackedStringArray("new_game_button", "settings_button", "main_panel", "settings_menu")]
@@ -12,7 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
-game_scene = ExtResource("2_game")
+game_scene_path = "res://src/game/game.tscn"
 new_game_button = NodePath("CenterContainer/VBoxContainer/Buttons/NewGame")
 settings_button = NodePath("CenterContainer/VBoxContainer/Buttons/Settings")
 main_panel = NodePath("CenterContainer")
