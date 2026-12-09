@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed(&"dash"):
 		_try_dash()
 	if _dashing:
-		velocity = _dash_velocity
+		velocity = _dash_velocity * clampf(_dash_timer.time_left / delta, 0.0, 1.0)
 	elif _knockback != Vector2.ZERO:
 		var before: Vector2 = _knockback
 		_knockback = _knockback.move_toward(Vector2.ZERO, _knockback_decay * delta)
