@@ -4,6 +4,10 @@ extends Entity
 @export var speed: float = 80.0
 @export var health: ResourceComponent
 @export var mana: ResourceComponent
+@export var hurtbox: HurtboxComponent
+@export var knockback_duration: float = 0.15
+@export var hit_flash_color: Color = Color(1, 0.25, 0.25)
+@export var hit_flash_duration: float = 0.1
 
 @export var pad_switch_threshold: float = 0.5
 
@@ -13,9 +17,26 @@ var aim: Vector2 = Vector2.DOWN
 var using_pad: bool = false
 var attack_modifiers: Array[Callable] = []
 var runes: Array[Rune] = []
+var is_dead: bool = false
+var _knockback: Vector2 = Vector2.ZERO
+var _knockback_decay: float = 0.0
+var _flash_timer: Timer
+
+
+func _ready() -> void:
+	_flash_timer = Timer.new()
+	_flash_timer.one_shot = true
+	_flash_timer.timeout.connect(_on_flash_timeout)
+	add_child(_flash_timer)
+	if health:
+		health.depleted.connect(_on_depleted)
+	if hurtbox:
+		hurtbox.hurt.connect(_on_hurt)
 
 
 func _input(event: InputEvent) -> void:
+	if is_dead:
+		return
 	if event is InputEventKey or event is InputEventMouseButton or event is InputEventMouseMotion:
 		using_pad = false
 	elif event is InputEventJoypadButton:
@@ -24,11 +45,17 @@ func _input(event: InputEvent) -> void:
 		using_pad = true
 
 
-func _physics_process(_delta: float) -> void:
-	var direction: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	velocity = direction * speed
-	if direction != Vector2.ZERO:
-		facing = direction.normalized()
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+	if _knockback != Vector2.ZERO:
+		velocity = _knockback
+		_knockback = _knockback.move_toward(Vector2.ZERO, _knockback_decay * delta)
+	else:
+		var direction: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+		velocity = direction * speed
+		if direction != Vector2.ZERO:
+			facing = direction.normalized()
 	move_and_slide()
 	update_aim(get_global_mouse_position())
 	update_animation()
@@ -42,3 +69,32 @@ func update_aim(cursor: Vector2) -> void:
 	var to_cursor: Vector2 = cursor - global_position
 	if to_cursor.length() >= 1.0:
 		aim = to_cursor.normalized()
+
+
+func _on_hurt(attack: Attack) -> void:
+	if sprite and hit_flash_duration > 0.0:
+		sprite.modulate = hit_flash_color
+		_flash_timer.start(hit_flash_duration)
+	if is_dead or attack.knockback <= 0.0 or knockback_duration <= 0.0 or not is_instance_valid(attack.source):
+		return
+	var away: Vector2 = global_position - attack.source.global_position
+	if away == Vector2.ZERO:
+		return
+	_knockback = away.normalized() * attack.knockback
+	_knockback_decay = attack.knockback / knockback_duration
+
+
+func _on_depleted() -> void:
+	if is_dead:
+		return
+	is_dead = true
+	velocity = Vector2.ZERO
+	_knockback = Vector2.ZERO
+	update_animation()
+	if hurtbox:
+		hurtbox.set_deferred("monitoring", false)
+	died.emit()
+
+
+func _on_flash_timeout() -> void:
+	sprite.modulate = Color.WHITE
