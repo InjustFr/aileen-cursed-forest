@@ -30,7 +30,7 @@ templates:
 	tpz="Godot_v$(GODOT_VERSION)-stable_export_templates.tpz"; mkdir -p build/templates; cd build/templates; \
 	curl -fsSLO "$$base/$$tpz"; \
 	curl -fsSL "$$base/SHA512-SUMS.txt" | grep " $$tpz\$$" | shasum -a 512 -c -; \
-	unzip -q -o "$$tpz"; mkdir -p "$(dir $(TEMPLATES_DIR))"; mv templates "$(TEMPLATES_DIR)"; rm -f "$$tpz"; \
+	unzip -q -o "$$tpz"; mkdir -p "$(TEMPLATES_DIR)"; mv -f templates/* "$(TEMPLATES_DIR)/"; rm -rf templates "$$tpz"; \
 	echo "templates: installed in $(TEMPLATES_DIR)"
 
 # Release builds of both presets into build/ (gitignored: they embed the Pixel Crawler packs, never commit or publish them). Needs `make templates`.
