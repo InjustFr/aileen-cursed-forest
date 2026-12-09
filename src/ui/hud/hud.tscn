@@ -3,12 +3,14 @@
 [ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://src/ui/components/resource_bar.gd" id="2_bar"]
 [ext_resource type="Script" path="res://src/ui/hud/rune_indicator.gd" id="3_runes"]
+[ext_resource type="Script" path="res://src/ui/hud/transform_indicator.gd" id="4_transform"]
 
-[node name="HUD" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "mana_bar", "rune_indicator")]
+[node name="HUD" type="CanvasLayer" node_paths=PackedStringArray("health_bar", "mana_bar", "rune_indicator", "transform_indicator")]
 script = ExtResource("1_hud")
 health_bar = NodePath("Margin/Bars/HealthBar")
 mana_bar = NodePath("Margin/Bars/ManaBar")
 rune_indicator = NodePath("Margin/Bars/RuneIndicator")
+transform_indicator = NodePath("Margin/Bars/TransformIndicator")
 
 [node name="Margin" type="MarginContainer" parent="."]
 anchors_preset = 15
@@ -46,3 +48,23 @@ mouse_filter = 2
 theme_override_constants/h_separation = 2
 theme_override_constants/v_separation = 2
 script = ExtResource("3_runes")
+
+[node name="TransformIndicator" type="VBoxContainer" parent="Margin/Bars" node_paths=PackedStringArray("name_label", "time_bar")]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_transform")
+name_label = NodePath("FormName")
+time_bar = NodePath("TimeLeft")
+
+[node name="FormName" type="Label" parent="Margin/Bars/TransformIndicator"]
+layout_mode = 2
+mouse_filter = 2
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="TimeLeft" type="ProgressBar" parent="Margin/Bars/TransformIndicator"]
+custom_minimum_size = Vector2(80, 8)
+layout_mode = 2
+mouse_filter = 2
+step = 0.0
+show_percentage = false
