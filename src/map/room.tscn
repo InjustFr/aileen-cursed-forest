@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=4 uid="uid://b8yedbvdbjt3n"]
+[gd_scene load_steps=3 format=4 uid="uid://b8yedbvdbjt3n"]
 
 [ext_resource type="TileSet" uid="uid://dfmhoahf3i2u3" path="res://src/map/room_tileset.tres" id="1_7vwxv"]
+[ext_resource type="Texture2D" uid="uid://ws0lcwrjaaxs" path="res://assets/aileen.png" id="2_wu3p2"]
 
 [node name="Room" type="Node2D"]
 
@@ -12,3 +13,21 @@ tile_set = ExtResource("1_7vwxv")
 y_sort_enabled = true
 tile_map_data = PackedByteArray("AAACAAEAAQAVACAAAAAAAAMAAQAVACAAAAAEAAAAAQAVACAAAAAFAAEAAQAVACAAAAAfAAEAAQAVACAAAAAiAAMAAQAVACAAAAAjAAAAAQAVACAAAAAmAAQAAQAVACAAAAABABYAAQAVACAAAAAAABUAAQAVACAAAAADABUAAQAVACAAAAAPABUAAQAVACAAAAAMABcAAQAVACAAAAAJABcAAQAVACAAAAAFABYAAQAVACAAAAADABcAAQAVACAAAAATABcAAQAVACAAAAAWABcAAQAVACAAAAAXABYAAQAVACAAAAAaABcAAQAVACAAAAAnABcAAQAVACAAAAAjABUAAQAVACAAAAAlABQAAQAVACAAAAAkABYAAQAVACAAAAAeABYAAQAVACAAAAAnAAoAAQAVACAAAAAmAAwAAQAVACAAAAAoAA8AAQAVACAAAAABAAgAAQAVACAAAAD//woAAQAVACAAAAAAAA0AAQAVACAAAAABAA8AAQAVACAAAAAHAAEAAQAVACAAAAALAP//AQAVACAAAAAOAAAAAQAVACAAAAAQAP//AQAVACAAAAASAAAAAQAVACAAAAAVAAAAAQAVACAAAAAXAP//AQAVACAAAAAXAAEAAQAVACAAAAAaAAIAAQAVACAAAAAcAAAAAQAVACAAAAA=")
 tile_set = ExtResource("1_7vwxv")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(166, 75)
+texture = ExtResource("2_wu3p2")
+region_enabled = true
+region_rect = Rect2(16, 16, 32, 32)
+
+[node name="Sprite2D2" type="Sprite2D" parent="."]
+position = Vector2(237, 121)
+texture = ExtResource("2_wu3p2")
+region_enabled = true
+region_rect = Rect2(80, 16, 32, 32)
+
+[node name="Sprite2D3" type="Sprite2D" parent="."]
+position = Vector2(321, 95)
+texture = ExtResource("2_wu3p2")
+region_enabled = true
+region_rect = Rect2(48, 16, 32, 32)
