@@ -15,8 +15,10 @@ var _player: Player
 var _equipped_effect: RuneEffect
 
 
-## False (and nothing done) when `player` is null or the rune is already equipped on a live player.
-func equip(player: Player) -> bool:
+## False (and nothing done) when `target` is not a live Player, or the rune is already equipped on a live player.
+## Variant, not Player: the engine rejects a freed instance passed to a typed parameter before the body runs.
+func equip(target: Variant) -> bool:
+	var player: Player = target as Player if is_instance_valid(target) else null
 	if player == null or is_instance_valid(_player):
 		return false
 	_player = player
