@@ -9,6 +9,8 @@ extends Resource
 
 ## Player this rune is equipped on. Can dangle after a run restart (load() returns the cached Resource).
 var _player: Player
+## Copy of `effect` that on_equip ran on, so unequip undoes it even if `effect` is reassigned or shared.
+var _equipped_effect: RuneEffect
 
 
 ## False (and nothing done) when `player` is null or the rune is already equipped on a live player.
@@ -17,7 +19,8 @@ func equip(player: Player) -> bool:
 		return false
 	_player = player
 	if effect:
-		effect.on_equip(player)
+		_equipped_effect = effect.duplicate() as RuneEffect
+		_equipped_effect.on_equip(player)
 	return true
 
 
@@ -25,9 +28,11 @@ func equip(player: Player) -> bool:
 ## (its connections and modifiers went with it, so the effect is not called).
 func unequip() -> bool:
 	var player: Player = _player
+	var equipped_effect: RuneEffect = _equipped_effect
 	_player = null
+	_equipped_effect = null
 	if not is_instance_valid(player):
 		return false
-	if effect:
-		effect.on_unequip(player)
+	if equipped_effect:
+		equipped_effect.on_unequip(player)
 	return true
