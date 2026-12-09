@@ -14,6 +14,7 @@ enum DashDirection { MOVEMENT, AIM }
 @export var dash_cooldown: float = 0.4
 @export var dash_direction: DashDirection = DashDirection.MOVEMENT
 @export var heavy_attack: MeleeAttackComponent
+@export var summoner: SummonComponent
 @export var knockback_duration: float = 0.15
 @export var hit_flash_color: Color = Color(1, 0.25, 0.25)
 @export var hit_flash_duration: float = 0.1
@@ -25,6 +26,7 @@ signal equipment_changed
 signal dashed(direction: Vector2)
 signal transformed(form: Form)
 signal reverted
+signal summoned(beast: Summon)
 
 var speed: float = 80.0
 var active_form: Form
@@ -112,6 +114,10 @@ func _physics_process(delta: float) -> void:
 			light_attack.trigger(aim)
 		elif Input.is_action_just_pressed(&"heavy_attack"):
 			heavy_attack.trigger(aim)
+	if summoner and Input.is_action_just_pressed(&"summon"):
+		var beast: Summon = summoner.trigger()
+		if beast:
+			summoned.emit(beast)
 	update_animation()
 
 
