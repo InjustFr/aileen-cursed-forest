@@ -3,6 +3,7 @@ extends Node2D
 
 @export var player: Player
 @export var hud: Hud
+@export var summons: Node2D
 var run_state: RunState
 
 
@@ -20,6 +21,7 @@ func _ready() -> void:
 	hud.mana_bar.resource = player.mana
 	hud.rune_indicator.player = player
 	hud.transform_indicator.player = player
+	player.summoner.container = summons
 
 
 func _exit_tree() -> void:
