@@ -43,6 +43,7 @@ func test_scene_layers_attack_and_art() -> void:
 	assert_eq(p.hitbox.collision_layer, 1 << (ENEMY_HITBOX_BIT - 1))
 	assert_eq(p.hitbox.collision_mask, 1 << (WORLD_BIT - 1))
 	assert_eq(p.hitbox.attack.damage, 1)
+	assert_eq(p.hitbox.attack.knockback, 200.0)
 	assert_not_null(p.get_node_or_null("MissingArt"))
 
 

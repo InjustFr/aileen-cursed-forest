@@ -2,10 +2,14 @@
 
 [ext_resource type="Script" path="res://src/entities/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://src/entities/components/resource_component.gd" id="2_resource"]
+[ext_resource type="Script" path="res://src/entities/components/hurtbox_component.gd" id="3_hurtbox"]
 [ext_resource type="Texture2D" uid="uid://ws0lcwrjaaxs" path="res://assets/aileen.png" id="2_aileen"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(12, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_aileen"]
 atlas = ExtResource("2_aileen")
@@ -30,13 +34,14 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana")]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana", "hurtbox")]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
 sprite = NodePath("Sprite")
 health = NodePath("Health")
 mana = NodePath("Mana")
+hurtbox = NodePath("Hurtbox")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 13)
@@ -52,3 +57,13 @@ script = ExtResource("2_resource")
 
 [node name="Mana" type="Node" parent="."]
 script = ExtResource("2_resource")
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("3_hurtbox")
+health = NodePath("../Health")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, 3)
+shape = SubResource("RectangleShape2D_hurt")
