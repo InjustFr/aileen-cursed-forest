@@ -2,7 +2,7 @@
 
 Top-down 2D pixel-art action roguelite in Godot (GDScript). Aileen, a druid, fights corrupted enemies in arena encounters with a staff (light/heavy attacks), a dash, animal transformations (bear, wolf, lynx) and summoned beasts. Between encounters the player picks the next node on a hex-grid overworld map, trading time and corruption for loot (Ship of Fools). Runes (Hades-style boons) and equipment transform abilities. Design: `doc/game-design-document.md`. Board: GitHub issues and milestones on `InjustFr/aileen-cursed-forest`, kanban in the GitHub Project https://github.com/users/InjustFr/projects/4
 
-State (2026-12-09): one prototype room (`src/map/room.tscn`, tilemap + placeholder sprites). No scripts yet. The architecture below is the **target**; build toward it, do not scaffold empty folders or components ahead of need.
+State (2026-12-09): the main scene is `src/game/game.tscn` (Game → RunState → prototype room `src/map/room.tscn`). The architecture below is the **target**; build toward it, do not scaffold empty folders or components ahead of need.
 
 This game is the successor of two Louis prototypes. Reuse their ideas, not their code verbatim (see "Lineage" for their known bugs):
 - `~/Dev/natures-champion` (isometric, same druid concept): component nodes wired by `@export`, generic resource component for health/mana, `Stats`/form Resources, upgrade Resources carrying an optional script, strict typing, CLAUDE.md pitfalls.

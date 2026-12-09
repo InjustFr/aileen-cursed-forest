@@ -17,6 +17,7 @@ const LAYERS: Dictionary[int, String] = {
 
 func test_main_scene_loads() -> void:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene", "")
+	assert_eq(path, "res://src/game/game.tscn")
 	assert_true(ResourceLoader.exists(path), "main scene must be set and exist")
 	if OS.has_environment("AILEEN_NO_ASSETS"):
 		return  # loading it needs the gitignored Pixel Crawler packs
