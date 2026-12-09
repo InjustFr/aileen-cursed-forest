@@ -7,6 +7,7 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var health: int = -1
 var mana: int = -1
 var runes: Array[Rune] = []
+var equipment: Dictionary[StringName, Equipment] = {}
 var rune_inventory: RuneInventory = RuneInventory.new()
 
 
