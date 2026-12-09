@@ -20,12 +20,14 @@ enum DashDirection { MOVEMENT, AIM }
 @export var pad_switch_threshold: float = 0.5
 
 signal runes_changed
+signal equipment_changed
 signal dashed(direction: Vector2)
 
 var aim: Vector2 = Vector2.DOWN
 var using_pad: bool = false
 var attack_modifiers: Array[Callable] = []
 var runes: Array[Rune] = []
+var equipment: Dictionary[StringName, Equipment] = {}
 var is_dead: bool = false
 var _knockback: Vector2 = Vector2.ZERO
 var _knockback_decay: float = 0.0
