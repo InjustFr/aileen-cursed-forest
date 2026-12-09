@@ -1,5 +1,4 @@
 extends GutTest
-## Encounter data, weighted spawning and Arena.cleared. No assets needed.
 
 const DYING_ENEMY: GDScript = preload("res://test/dying_enemy.gd")
 

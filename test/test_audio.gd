@@ -1,5 +1,4 @@
 extends GutTest
-## Guards the bus layout, the autoload registration and the volume API of Audio.
 
 const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX"]
 

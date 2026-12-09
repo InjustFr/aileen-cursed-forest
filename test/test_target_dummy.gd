@@ -1,9 +1,6 @@
 extends GutTest
-## TargetDummy: never dies, never moves, wired to the right physics layers.
-## Logic tests need no assets; scene tests pend under AILEEN_NO_ASSETS (packs are gitignored).
 
 const DUMMY_PATH: String = "res://src/entities/enemies/target_dummy/target_dummy.tscn"
-# Physics layer bits, see project.godot layer names (guarded by test_project_config.gd).
 const WORLD_BIT: int = 1
 const PLAYER_BIT: int = 2
 const ENEMIES_BIT: int = 3

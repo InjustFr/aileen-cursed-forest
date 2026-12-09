@@ -1,6 +1,5 @@
 class_name TargetDummy
 extends Enemy
-## Static enemy that takes damage and never dies: it refills its health as soon as it hits 0.
 
 @export var health: ResourceComponent
 

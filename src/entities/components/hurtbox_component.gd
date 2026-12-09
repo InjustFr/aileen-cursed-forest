@@ -1,12 +1,10 @@
 class_name HurtboxComponent
 extends Area2D
-## Receives HitboxComponent attacks into its health. On no layer; masks the opposing hitbox layer (scene).
-## Owns invulnerability: dash and post-hit i-frames both go through start_invulnerability().
 
 signal hurt(attack: Attack)
 
 @export var health: ResourceComponent
-@export var iframe_duration: float = 0.5  # placeholder, seconds; 0 = no post-hit i-frames
+@export var iframe_duration: float = 0.5
 
 var invulnerable: bool = false
 var _iframe_timer: Timer
@@ -28,7 +26,6 @@ func start_invulnerability(duration: float) -> void:
 		_iframe_timer.start(duration)
 
 
-## Returns true when the damage was applied, false when blocked by invulnerability.
 func receive(attack: Attack) -> bool:
 	if invulnerable:
 		return false

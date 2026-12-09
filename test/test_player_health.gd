@@ -1,5 +1,4 @@
 extends GutTest
-## Aileen owns a full Health ResourceComponent.
 
 
 func test_player_health_is_full_after_ready() -> void:

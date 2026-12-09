@@ -1,5 +1,4 @@
 extends GutTest
-## Aileen owns a full Mana ResourceComponent, separate from Health.
 
 
 func _player() -> Player:

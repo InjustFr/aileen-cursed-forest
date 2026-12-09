@@ -1,8 +1,6 @@
 class_name RuneIndicator
 extends HFlowContainer
-## One 16x16 cell per rune equipped on the bound player, in equip order. Hidden while unbound.
 
-## Placeholder cell size, px (one tile) until the UI art pass.
 const CELL_SIZE: Vector2 = Vector2(16, 16)
 
 @export var player: Player:

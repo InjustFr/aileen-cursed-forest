@@ -1,12 +1,10 @@
 extends GutTest
-## Guards the project settings the game design and CLAUDE.md rely on.
 
 const ACTIONS: Array[StringName] = [
 	&"move_up", &"move_down", &"move_left", &"move_right",
 	&"light_attack", &"heavy_attack", &"dash", &"interact", &"transform", &"summon",
 ]
 
-## Right stick, pad-only on purpose: mouse aim is read from the cursor position.
 const AIM_ACTIONS: Dictionary[StringName, Vector2i] = {
 	&"aim_left": Vector2i(2, -1), &"aim_right": Vector2i(2, 1),
 	&"aim_up": Vector2i(3, -1), &"aim_down": Vector2i(3, 1),

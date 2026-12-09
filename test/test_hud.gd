@@ -1,5 +1,4 @@
 extends GutTest
-## ResourceBar and Hud. No assets needed.
 
 
 func _component(max_value: int = 10) -> ResourceComponent:

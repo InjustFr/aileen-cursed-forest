@@ -1,5 +1,4 @@
 extends GutTest
-## Entity animation switch on a bare Entity.
 
 var entity: Entity
 var sprite: AnimatedSprite2D

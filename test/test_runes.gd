@@ -1,9 +1,7 @@
 extends GutTest
-## Unit tests for Rune and RuneEffect. No assets needed.
 
 
-## Multiplies the damage of every attack through the player's modifiers. Rune duplicates the effect
-## per equip, so the counters are static (instance fields would stay on the copy).
+# Rune duplicates the effect per equip, so the counters are static (instance fields would stay on the copy)
 class DoubleDamage extends RuneEffect:
 	static var equips: int = 0
 	static var unequips: int = 0
@@ -23,7 +21,6 @@ class DoubleDamage extends RuneEffect:
 		player.attack_modifiers.erase(_modifier)
 
 
-## Connects to the player's health.changed.
 class Listener extends RuneEffect:
 	var _callback: Callable = func(_value: int, _maximum: int) -> void: pass
 
@@ -34,8 +31,6 @@ class Listener extends RuneEffect:
 		player.health.changed.disconnect(_callback)
 
 
-## Builds a fresh modifier on every equip (state stored at equip time, like real effects) that
-## adds a distinct number, so the test can tell whose modifier is left on the player.
 class NumberedBonus extends RuneEffect:
 	static var count: int = 0
 	var _modifier: Callable

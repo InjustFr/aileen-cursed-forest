@@ -1,7 +1,5 @@
 extends GutTest
-## Unit tests for Attack, ResourceComponent, HitboxComponent and HurtboxComponent. No assets needed.
 
-# Physics layer bits, see project.godot layer names (guarded by test_project_config.gd).
 const PLAYER_HITBOX_BIT: int = 4
 const ENEMY_HITBOX_BIT: int = 5
 

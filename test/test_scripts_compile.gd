@@ -1,6 +1,5 @@
 extends GutTest
-## Loads every script of src/ and test/ so a GDScript warning (raised to an error in project.godot) fails the gate
-## even for scripts no other test or the main scene loads (GUT would silently skip a test file that fails to compile).
+# GUT silently skips a test file that fails to compile
 
 
 func _scripts(dir: String) -> Array[String]:

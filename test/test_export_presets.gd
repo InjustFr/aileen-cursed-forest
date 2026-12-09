@@ -1,5 +1,4 @@
 extends GutTest
-## Guards the export presets and what they depend on (no templates or packs needed).
 
 const PRESETS: Dictionary[String, String] = {
 	"Windows Desktop": "build/windows/Aileen.exe",

@@ -1,5 +1,4 @@
 extends GutTest
-## StateMachine: deferred transitions, last change wins, no re-entry, freed owners skipped.
 
 enum S { A, B, C }
 
