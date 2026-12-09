@@ -8,6 +8,7 @@ func test_defaults() -> void:
 	assert_eq(state.health, -1)
 	assert_eq(state.mana, -1)
 	assert_eq(state.runes.size(), 0)
+	assert_eq(state.rune_inventory.runes.size(), 0)
 
 
 func test_same_seed_same_sequence() -> void:
@@ -31,3 +32,11 @@ func test_runes_not_shared() -> void:
 	a.runes.append(Rune.new())
 	assert_eq(a.runes.size(), 1)
 	assert_eq(b.runes.size(), 0)
+
+
+func test_rune_inventory_not_shared() -> void:
+	var a := RunState.new(1)
+	var b := RunState.new(1)
+	a.rune_inventory.add(Rune.new())
+	assert_eq(a.rune_inventory.runes.size(), 1)
+	assert_eq(b.rune_inventory.runes.size(), 0)
