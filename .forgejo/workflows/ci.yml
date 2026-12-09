@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: codeberg-small
+    env:
+      GODOT_VERSION: 4.7.2
+      # Pixel Crawler packs are gitignored (licence): asset-dependent tests go pending.
+      AILEEN_NO_ASSETS: "1"
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+      - name: Install Godot
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          zip="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSLO "$base/$zip"
+          curl -fsSL "$base/SHA512-SUMS.txt" | grep " $zip\$" | sha512sum -c -
+          unzip -q "$zip"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+      - name: Test
+        run: make test GODOT=./godot
