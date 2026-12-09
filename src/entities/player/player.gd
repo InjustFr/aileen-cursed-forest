@@ -6,6 +6,8 @@ extends Entity
 @export var speed: float = 80.0
 ## Aileen's health (max_value placeholder: the component default). #23 points her hurtbox at it.
 @export var health: ResourceComponent
+## Aileen's mana (max_value placeholder: the component default). Costs and regen are #38.
+@export var mana: ResourceComponent
 
 ## Placeholder: a pad axis must pass this to switch to pad mode, so a drifting stick can't steal it from the mouse.
 @export var pad_switch_threshold: float = 0.5
