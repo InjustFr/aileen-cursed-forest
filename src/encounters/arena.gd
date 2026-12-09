@@ -12,17 +12,18 @@ var _dead: int = 0
 var _cleared: bool = false
 
 
-func _ready() -> void:
-	if container == null:
-		container = self
-
-
-## Adds `enemy` under the container at global `at` and counts it toward cleared.
+## Adds `enemy` under the container (the arena when unset) at `at` and counts it toward cleared.
+## `at` is global once the arena is in the tree; before that it is relative to the arena.
 func add_enemy(enemy: Enemy, at: Vector2) -> void:
 	_added += 1
 	enemy.died.connect(_on_enemy_died, CONNECT_ONE_SHOT)  # a second died does not count twice
-	container.add_child(enemy)
-	enemy.global_position = at
+	var parent: Node2D = container if container else self
+	parent.add_child(enemy)
+	# global_position needs the tree; an arena added later moves its children with it
+	if is_inside_tree():
+		enemy.global_position = at
+	else:
+		enemy.position = at
 
 
 func _on_enemy_died() -> void:
