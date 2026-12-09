@@ -6,6 +6,7 @@ extends Entity
 @export var mana: ResourceComponent
 @export var hurtbox: HurtboxComponent
 @export var light_attack: MeleeAttackComponent
+@export var heavy_attack: MeleeAttackComponent
 @export var knockback_duration: float = 0.15
 @export var hit_flash_color: Color = Color(1, 0.25, 0.25)
 @export var hit_flash_duration: float = 0.1
@@ -37,6 +38,9 @@ func _ready() -> void:
 	if light_attack:
 		light_attack.hitbox.modifiers = attack_modifiers
 		light_attack.hitbox.source = self
+	if heavy_attack:
+		heavy_attack.hitbox.modifiers = attack_modifiers
+		heavy_attack.hitbox.source = self
 
 
 func _input(event: InputEvent) -> void:
@@ -64,8 +68,11 @@ func _physics_process(delta: float) -> void:
 			facing = direction.normalized()
 	move_and_slide()
 	update_aim(get_global_mouse_position())
-	if light_attack and Input.is_action_just_pressed(&"light_attack"):
-		light_attack.trigger(aim)
+	if light_attack and heavy_attack and not light_attack.busy and not heavy_attack.busy:
+		if Input.is_action_just_pressed(&"light_attack"):
+			light_attack.trigger(aim)
+		elif Input.is_action_just_pressed(&"heavy_attack"):
+			heavy_attack.trigger(aim)
 	update_animation()
 
 
@@ -102,6 +109,10 @@ func _on_depleted() -> void:
 	set_deferred("_lethal_hit", false)
 	velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO
+	if light_attack:
+		light_attack.cancel()
+	if heavy_attack:
+		heavy_attack.cancel()
 	update_animation()
 	if hurtbox:
 		hurtbox.set_deferred("monitoring", false)
