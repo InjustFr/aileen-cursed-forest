@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
+cd "$ROOT"
+GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+export VERIFY_EVIDENCE="$ROOT/.verify/evidence"
+mkdir -p "$VERIFY_EVIDENCE" "$ROOT/.verify/home"
+
+case "${1:-}" in
+  up)
+    [ -e assets/Pixel_Crawler ] || ln -sfn "$(git worktree list --porcelain | sed -n '1s/^worktree //p')/assets/Pixel_Crawler" assets/Pixel_Crawler
+    HOME="$ROOT/.verify/home" make import
+    ;;
+  doctor)
+    fail=0
+    [ -x "$GODOT" ] || { echo "FAIL no Godot at $GODOT"; fail=1; }
+    "$GODOT" --version | grep -q '^4\.7' || { echo "FAIL Godot is not 4.7"; fail=1; }
+    [ -d assets/Pixel_Crawler ] || { echo "FAIL assets/Pixel_Crawler missing: ln -sfn <packs> assets/Pixel_Crawler"; fail=1; }
+    make guard || fail=1
+    [ -d .godot/imported ] || { echo "FAIL not imported: run verify up"; fail=1; }
+    echo "worktree: $ROOT ($(git rev-parse --abbrev-ref HEAD) $(git rev-parse --short HEAD))"
+    echo "HOME for runs: fresh dir under $ROOT/.verify/home (user:// never touches the real one)"
+    echo "evidence: $VERIFY_EVIDENCE"
+    [ "$fail" = 0 ] && echo "OK: ready to drive"
+    exit "$fail"
+    ;;
+  run)
+    script="${2:?usage: verify run <script.gd>}"
+    home="$(mktemp -d "$ROOT/.verify/home/run.XXXXXX")"
+    trap 'rm -rf "$home"' EXIT
+    name="$(basename "$script" .gd)"
+    set +e
+    HOME="$home" perl -e 'alarm shift; exec @ARGV or die "cannot run $ARGV[0]: $!\n"' "${VERIFY_TIMEOUT:-90}" \
+      "$GODOT" --headless --path . -s "$script" >"$VERIFY_EVIDENCE/$name.log" 2>&1
+    rc=$?
+    set -e
+    [ "$rc" -ne 142 ] || echo "timeout after ${VERIFY_TIMEOUT:-90}s"
+    grep -E '^(PASS|FAIL|NOTE)|ERROR' "$VERIFY_EVIDENCE/$name.log" || true
+    if [ "$rc" -eq 0 ] && grep -q "SCRIPT ERROR" "$VERIFY_EVIDENCE/$name.log"; then echo "script error in log"; rc=1; fi
+    echo "rc=$rc, log: $VERIFY_EVIDENCE/$name.log"
+    exit "$rc"
+    ;;
+  down)
+    rm -rf "$ROOT/.verify/home"
+    echo "clean; evidence kept in $VERIFY_EVIDENCE"
+    ;;
+  *)
+    echo "usage: verify up | doctor | run <script.gd> | down"; exit 2
+    ;;
+esac
