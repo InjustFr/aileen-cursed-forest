@@ -8,12 +8,12 @@ This game is the successor of two Louis prototypes. Reuse their ideas, not their
 - `~/Dev/natures-champion` (isometric, same druid concept): component nodes wired by `@export`, generic resource component for health/mana, `Stats`/form Resources, upgrade Resources carrying an optional script, strict typing, CLAUDE.md pitfalls.
 - `~/Dev/CallOfTheMask` (top-down roguelite): feature-based folders, Hitbox→Health chain with `died` signal, `LevelResource`/`EnemySpawnSet` data Resources, main menu → game root → restart flow.
 
-## App map
+## Verification
 
-[APP-MAP.md](APP-MAP.md) maps every screen, HUD element, control, sound and visible thing in the game to the file it lives in.
+The `verify-aileen` skill ([SKILL.md](.claude/skills/verify-aileen/SKILL.md)) plays the game headless, the way a player does, and captures proof.
 
-- **Find**: when a request names a part of the game, look it up there first (grep the word on screen, or read the section), then open the file it points to. Do not explore the codebase to find the spot.
-- **Update**: a change that adds, removes, renames or moves anything the player sees, presses or hears (a screen, HUD element, entity, key, sound, scene node the map names, or the file it lives in) updates `APP-MAP.md` in the same commit. If the map turned out wrong or was missing what you looked for, fix that too.
+- **Use**: before saying a change works, drive the feature it touches with the matching file in `.claude/skills/verify-aileen/features/`.
+- **Update**: `features/` lists every feature and every way to reach it. A change that adds, removes, renames or moves anything the player sees, presses or hears updates it in the same commit.
 
 ## Engine and running
 
