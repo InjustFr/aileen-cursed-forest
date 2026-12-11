@@ -8,6 +8,13 @@ This game is the successor of two Louis prototypes. Reuse their ideas, not their
 - `~/Dev/natures-champion` (isometric, same druid concept): component nodes wired by `@export`, generic resource component for health/mana, `Stats`/form Resources, upgrade Resources carrying an optional script, strict typing, CLAUDE.md pitfalls.
 - `~/Dev/CallOfTheMask` (top-down roguelite): feature-based folders, Hitbox→Health chain with `died` signal, `LevelResource`/`EnemySpawnSet` data Resources, main menu → game root → restart flow.
 
+## App map
+
+[APP-MAP.md](APP-MAP.md) maps every screen, HUD element, control, sound and visible thing in the game to the file it lives in.
+
+- **Find**: when a request names a part of the game, look it up there first (grep the word on screen, or read the section), then open the file it points to. Do not explore the codebase to find the spot.
+- **Update**: a change that adds, removes, renames or moves anything the player sees, presses or hears (a screen, HUD element, entity, key, sound, scene node the map names, or the file it lives in) updates `APP-MAP.md` in the same commit. If the map turned out wrong or was missing what you looked for, fix that too.
+
 ## Engine and running
 
 - `project.godot` features say **4.5**; the installed editor is **4.7.2 standard, not mono** (`/Applications/Godot.app`). Opening in the editor may bump `config/features` and add `.uid` files: commit that on its own, never mixed with gameplay.
