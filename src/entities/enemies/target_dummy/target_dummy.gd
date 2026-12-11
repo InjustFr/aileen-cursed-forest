@@ -8,6 +8,7 @@ const PROJECTILE_SCENE: PackedScene = preload("res://src/entities/projectiles/pr
 @export var shot_direction: Vector2 = Vector2.DOWN
 @export var spawn_offset: Vector2 = Vector2.ZERO
 @export var projectile_container: Node
+@export var shot_sound: AudioStreamPlayer2D
 
 
 func _ready() -> void:
@@ -26,6 +27,8 @@ func fire() -> void:
 		return
 	var projectile: Projectile = PROJECTILE_SCENE.instantiate()
 	projectile.launch(projectile_container, global_position + spawn_offset, shot_direction, self)
+	if shot_sound:
+		shot_sound.play()
 
 
 func _refill() -> void:

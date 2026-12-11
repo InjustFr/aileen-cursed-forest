@@ -10,7 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: 4.7.2
-      # Pixel Crawler packs are gitignored (licence): asset-dependent tests go pending.
       AILEEN_NO_ASSETS: "1"
     steps:
       - uses: actions/checkout@v4

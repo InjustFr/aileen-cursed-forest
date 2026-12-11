@@ -6,9 +6,11 @@ extends Control
 @export var settings_button: Button
 @export var main_panel: Control
 @export var settings_menu: SettingsMenu
+@export var ambient_music: AudioStream
 
 
 func _ready() -> void:
+	Audio.play_music(ambient_music)
 	new_game_button.grab_focus()
 
 

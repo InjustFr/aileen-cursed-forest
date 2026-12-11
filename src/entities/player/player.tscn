@@ -11,7 +11,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana", "hurtbox", "hurtbox_shape", "light_attack", "heavy_attack", "summoner")]
+[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("sprite", "health", "mana", "hurtbox", "hurtbox_shape", "light_attack", "heavy_attack", "dash_sound", "summoner")]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
@@ -22,6 +22,7 @@ hurtbox = NodePath("Hurtbox")
 hurtbox_shape = NodePath("Hurtbox/CollisionShape2D")
 light_attack = NodePath("LightAttack")
 heavy_attack = NodePath("HeavyAttack")
+dash_sound = NodePath("DashSound")
 summoner = NodePath("SummonComponent")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
@@ -45,10 +46,20 @@ health = NodePath("../Health")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
 position = Vector2(0, 3)
 
-[node name="LightAttack" type="Node" parent="." node_paths=PackedStringArray("hitbox", "shape")]
+[node name="LightAttackSound" type="AudioStreamPlayer2D" parent="."]
+bus = &"SFX"
+
+[node name="HeavyAttackSound" type="AudioStreamPlayer2D" parent="."]
+bus = &"SFX"
+
+[node name="DashSound" type="AudioStreamPlayer2D" parent="."]
+bus = &"SFX"
+
+[node name="LightAttack" type="Node" parent="." node_paths=PackedStringArray("hitbox", "shape", "sound")]
 script = ExtResource("4_melee")
 hitbox = NodePath("../Hitbox")
 shape = NodePath("../Hitbox/CollisionShape2D")
+sound = NodePath("../LightAttackSound")
 
 [node name="Hitbox" type="Area2D" parent="."]
 collision_layer = 8
@@ -66,10 +77,11 @@ offset_bottom = 10.0
 mouse_filter = 2
 color = Color(1, 0, 1, 1)
 
-[node name="HeavyAttack" type="Node" parent="." node_paths=PackedStringArray("hitbox", "shape")]
+[node name="HeavyAttack" type="Node" parent="." node_paths=PackedStringArray("hitbox", "shape", "sound")]
 script = ExtResource("4_melee")
 hitbox = NodePath("../HeavyHitbox")
 shape = NodePath("../HeavyHitbox/CollisionShape2D")
+sound = NodePath("../HeavyAttackSound")
 
 [node name="HeavyHitbox" type="Area2D" parent="."]
 collision_layer = 8

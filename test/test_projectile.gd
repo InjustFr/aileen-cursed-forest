@@ -14,7 +14,7 @@ func before_each() -> void:
 
 func _launch(at: Vector2 = Vector2.ZERO, toward: Vector2 = Vector2.RIGHT, source: Node2D = null) -> Projectile:
 	var p: Projectile = SCENE.instantiate() as Projectile
-	p.speed = 0.0  # stay put so overlaps are deterministic
+	p.speed = 0.0
 	p.launch(container, at, toward, source)
 	return p
 

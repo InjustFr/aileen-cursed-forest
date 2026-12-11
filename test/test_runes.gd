@@ -1,7 +1,6 @@
 extends GutTest
 
 
-# Rune duplicates the effect per equip, so the counters are static (instance fields would stay on the copy)
 class DoubleDamage extends RuneEffect:
 	static var equips: int = 0
 	static var unequips: int = 0

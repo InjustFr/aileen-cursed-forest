@@ -11,11 +11,12 @@ size = Vector2(8, 4)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(16, 40)
 
-[node name="TargetDummy" type="CharacterBody2D" node_paths=PackedStringArray("health")]
+[node name="TargetDummy" type="CharacterBody2D" node_paths=PackedStringArray("health", "shot_sound")]
 collision_layer = 4
 collision_mask = 3
 script = ExtResource("1_dummy")
 health = NodePath("Health")
+shot_sound = NodePath("ShotSound")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 21)
@@ -38,3 +39,6 @@ health = NodePath("../Health")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_body")
+
+[node name="ShotSound" type="AudioStreamPlayer2D" parent="."]
+bus = &"SFX"
