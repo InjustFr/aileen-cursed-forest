@@ -3,7 +3,6 @@ extends RefCounted
 
 signal changed
 
-# placeholder, Louis tunes it
 var capacity: int = 3
 var runes: Array[Rune] = []
 
@@ -24,7 +23,6 @@ func remove(rune: Rune) -> bool:
 	return true
 
 
-# Variant, not Player: same reason as Rune.equip
 func equip_from(rune: Rune, player: Variant) -> bool:
 	if not runes.has(rune) or not rune.equip(player):
 		return false

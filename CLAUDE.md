@@ -2,7 +2,7 @@
 
 Top-down 2D pixel-art action roguelite in Godot (GDScript). Aileen, a druid, fights corrupted enemies in arena encounters with a staff (light/heavy attacks), a dash, animal transformations (bear, wolf, lynx) and summoned beasts. Between encounters the player picks the next node on a hex-grid overworld map, trading time and corruption for loot (Ship of Fools). Runes (Hades-style boons) and equipment transform abilities. Design: `doc/game-design-document.md`. Board: GitHub issues and milestones on `InjustFr/aileen-cursed-forest`, kanban in the GitHub Project https://github.com/users/InjustFr/projects/4
 
-State (2026-12-09): the main scene is `src/game/main_menu.tscn` (menu → Game → RunState → prototype room `src/map/room.tscn`). The architecture below is the **target**; build toward it, do not scaffold empty folders or components ahead of need.
+The architecture below is the **target**; build toward it, do not scaffold empty folders or components ahead of need.
 
 This game is the successor of two Louis prototypes. Reuse their ideas, not their code verbatim (see "Lineage" for their known bugs):
 - `~/Dev/natures-champion` (isometric, same druid concept): component nodes wired by `@export`, generic resource component for health/mana, `Stats`/form Resources, upgrade Resources carrying an optional script, strict typing, CLAUDE.md pitfalls.
@@ -15,7 +15,6 @@ This game is the successor of two Louis prototypes. Reuse their ideas, not their
 - `make templates` installs the 4.7.2 export templates once per machine (SHA-512 checked; `GODOT_VERSION` in the Makefile follows `ci.yml`). `make export` then builds release `Windows Desktop` and `macOS` presets (`export_presets.cfg`) into the gitignored `build/`. Builds embed the Pixel Crawler packs (the licence allows it inside a game, not as raw files): never commit, attach or build them in CI. macOS is ad-hoc signed, Windows unsigned; no credentials in git.
 - `make test` runs GUT 9.7.1 (`addons/gut/`, vendored, MIT; 9.7 is the line for Godot 4.7) headless on `test/test_*.gd` (`.gutconfig.json`); it imports first so a fresh clone works. `make qa` = check + test, run it before every commit. Tests extend `GutTest`; use `add_child_autofree` for scenes. Every new non-trivial logic (stats, rune equip/unequip, spawn weights, hex map) gets a test.
 - `check` and `test` import first (`qa` imports once). Each Godot step has a timeout (`IMPORT_TIMEOUT=120`, `CHECK_TIMEOUT=60`, `TEST_TIMEOUT=120`, seconds) so a hang fails with `timeout after Ns`. `make guard` (run by import) fails on a symlink inside `PACKS` (default `assets/Pixel_Crawler`) pointing at itself, its parent or an ancestor, which hangs the import: in a worktree link the packs with `ln -sfn`, never plain `ln -s`.
-- Current tests guard project config (main scene, pixel display, input map from the GDD, layer names) and the room (fails if the Pixel Crawler packs are missing locally).
 - 640×360 viewport, window 1280×720, `stretch/mode=viewport`, integer scale, nearest filter. Pixel art: keep positions integer-friendly, 16 px tiles.
 - Do not hand-edit `.tscn`/`.tres` beyond simple property values; the editor owns `uid`, `load_steps` and sub-resource ids. Never reference `res://.godot/imported/...` (editor drag artifact).
 
@@ -55,7 +54,7 @@ src/runes/           Rune resource + RuneEffect scripts + .tres
 src/equipment/       Equipment resource + .tres
 src/ui/              hud (health, mana, runes), menus, ui/components
 src/utils/           state_machine.gd and small helpers
-src/audio/           Audio autoload (bus names, volumes, music crossfader `play_music`); SFX players later
+src/audio/           Audio autoload (bus names, volumes, music crossfader `play_music`)
 ```
 
 ## Architecture rules
@@ -106,9 +105,9 @@ From the GDD. Keyboard: WASD (physical keys, so ZQSD on AZERTY) `move_*`, left m
 - Static typing everywhere; `project.godot` warns on untyped declarations and unsafe property/method access and call arguments. Every other GDScript warning (shadowing, unused, …) is an error (level 2 in `project.godot`; Godot has no working global treat-as-error here), so `make test` fails on it: `test/test_scripts_compile.gd` loads every script of `src/` and `test/`. Headless runs print no warnings, so lowering a level hides it from the gate. `:=` is fine when the type is inferred from a typed expression.
 - One `class_name` per script, snake_case file name matching it. Components end in `Component`.
 - Commits: conventional, `feat|fix|refactor|chore|doc(scope): …`. Scopes: core, player, enemies, combat, map, overworld, runes, ui, proto, design.
-- Remote is GitHub (`InjustFr/aileen-cursed-forest`, **public**): use `gh`. The old Codeberg repo is archived. `main` only takes PRs (ruleset: squash only, `gate` check required); the PR title becomes the commit, so write it as a conventional commit.
+- Remote is GitHub (`InjustFr/aileen-cursed-forest`, **public**): use `gh`. `main` only takes PRs (ruleset: squash only, `gate` check required); the PR title becomes the commit, so write it as a conventional commit.
 - CI: `.github/workflows/ci.yml` (job `gate`) downloads Godot, checks its SHA-512 and runs `make test` with `AILEEN_NO_ASSETS=1`. The Pixel Crawler packs are never in CI, so any test that needs them must `pending()` under that variable.
-- Tickets: GitHub issues on the Project board (Status: Todo / In Progress / Done), read and moved through Kelta (source `aileen`; label `blocked` marks blocked work; `priority: high|medium|low` ranks; `bug` for bugs; `needs design` + `blocked` = waiting for Louis's design: he writes it into the body and removes both labels). Milestones are versions (`0.1.0 - Prototype` … `1.0.0 - Release`). An epic is an issue labelled `epic` + `blocked` (so board runs skip it) whose body checklists its child issues; each child says `Part of #<epic>`. `/kelta-board-run` and the `ticket-pass` workflow know this project as `aileen`: gate `make qa`, PR + CI + squash-merge through `gh`, no deploy step.
+- Tickets: GitHub issues on the Project board (Status: Todo / In Progress / Done), read and moved through Kelta (source `aileen`; label `blocked` marks blocked work; `priority: high|medium|low` ranks; `bug` for bugs; `needs design` + `blocked` = waiting for Louis's design: he writes it into the body and removes both labels). Milestones are versions (`0.1.0 - Prototype` … `1.0.0 - Release`). An epic is an issue labelled `epic` + `blocked` (so board runs skip it) whose body checklists its child issues; each child says `Part of #<epic>`. `/ticket-pass-orchestrator` and the `ticket-pass` workflow know this project as `aileen`: gate `make qa`, PR + CI + squash-merge through `gh`, no deploy step.
 
 ## Lineage pitfalls (do not reproduce)
 

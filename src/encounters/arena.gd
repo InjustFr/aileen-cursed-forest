@@ -19,7 +19,7 @@ func _ready() -> void:
 
 func add_enemy(enemy: Enemy, at: Vector2) -> void:
 	_added += 1
-	enemy.died.connect(_on_enemy_died, CONNECT_ONE_SHOT)  # a second died does not count twice
+	enemy.died.connect(_on_enemy_died, CONNECT_ONE_SHOT)
 	var parent: Node2D = container if container else self
 	parent.add_child(enemy)
 	# global_position needs the tree; off-tree, `at` is local to the parent

@@ -14,7 +14,6 @@ func _init() -> void:
 func update_animation() -> void:
 	if sprite == null:
 		return
-	# assumes the art faces right; a purely vertical facing keeps the last flip
 	if facing.x != 0.0:
 		sprite.flip_h = facing.x < 0.0
 	var anim: StringName = &"walk" if velocity != Vector2.ZERO else &"idle"

@@ -1,7 +1,6 @@
 class_name HexMap
 extends RefCounted
 
-# Placeholder size, Louis tunes it.
 const RADIUS: int = 4
 
 var cells: Dictionary[Vector2i, Variant] = {}

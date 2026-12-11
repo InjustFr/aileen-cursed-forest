@@ -3,7 +3,6 @@ extends RefCounted
 
 var run_seed: int
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-# -1 means not set yet: the arena's player starts at its scene max
 var health: int = -1
 var mana: int = -1
 var runes: Array[Rune] = []

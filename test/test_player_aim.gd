@@ -23,7 +23,7 @@ func after_each() -> void:
 		rest.axis_value = 0.0
 		Input.parse_input_event(rest)
 	if not _axes_moved.is_empty():
-		await wait_frames(2)  # the rest events must land before the next test presses actions
+		await wait_frames(2)
 	_axes_moved.clear()
 
 

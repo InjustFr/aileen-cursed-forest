@@ -12,7 +12,6 @@ func before_each() -> void:
 	audio = _new_audio()
 
 
-# AudioServer is global: put every bus back to 0 dB.
 func after_each() -> void:
 	_reset_buses()
 	DirAccess.remove_absolute(TEST_PATH)
