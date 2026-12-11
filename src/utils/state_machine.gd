@@ -51,8 +51,7 @@ func update(delta: float) -> void:
 
 func _flush() -> void:
 	if not _has_pending:
-		return  # dropped by set_initial_state
-	# Cleared before running so a change_state from enter/exit queues a new flush.
+		return
 	_has_pending = false
 	_transition(_pending)
 

@@ -13,7 +13,6 @@ const CELL_SIZE: Vector2 = Vector2(16, 16)
 			_clear()
 			return
 		player.runes_changed.connect(_rebuild)
-		# Runes can be equipped before binding: draw them now.
 		_rebuild()
 
 

@@ -7,7 +7,6 @@ extends Resource
 
 # can dangle after a run restart (load() returns the cached Resource)
 var _player: Player
-# copy of effect that on_equip ran on: unequip undoes it even if effect is reassigned or shared
 var _equipped_effect: RuneEffect
 
 
@@ -24,7 +23,6 @@ func equip(target: Variant) -> bool:
 	return true
 
 
-# a freed player took its connections and modifiers with it, so the effect is not called
 func unequip() -> bool:
 	var player: Player = _player
 	var equipped_effect: RuneEffect = _equipped_effect

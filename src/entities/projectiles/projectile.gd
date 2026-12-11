@@ -1,7 +1,7 @@
 class_name Projectile
 extends Node2D
 
-@export var speed: float = 120.0  # keep below ~900 px/s or a 16 px wall can be skipped
+@export var speed: float = 120.0
 @export var lifetime: float = 5.0
 @export var hitbox: HitboxComponent
 
@@ -19,7 +19,7 @@ func launch(container: Node, at: Vector2, toward: Vector2, source: Node2D) -> vo
 func _ready() -> void:
 	hitbox.landed.connect(_on_landed)
 	hitbox.body_entered.connect(_on_body_entered)
-	get_tree().create_timer(lifetime, false).timeout.connect(queue_free)  # false: not while paused
+	get_tree().create_timer(lifetime, false).timeout.connect(queue_free)
 
 
 func _physics_process(delta: float) -> void:
